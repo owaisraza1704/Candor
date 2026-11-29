@@ -436,7 +436,7 @@ The phases describe a proposed build order, not completed work. Prototype nested
 
 ```text
 candor/
-├── docs/
+├── doc/
 │   ├── project-idea-requirement.md
 │   ├── technical-plan.md
 │   └── architecture.md          # optional future detailed design
