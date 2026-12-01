@@ -1,0 +1,144 @@
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { liveQuery } from 'dexie'
+import { ArrowRight, ArrowUpRight, Check, Layers2, Plus, Search } from 'lucide-react'
+import { buildLibraryIndex, type CanvasIndexEntry } from './library'
+import { workspaceUrl, type Workspace } from './model'
+import { createWorkspace, loadLibrary } from './storage'
+
+const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
+
+export default function Dashboard() {
+  const [library, setLibrary] = useState<Workspace | null>(null)
+  const [indexFailed, setIndexFailed] = useState(false)
+  const [name, setName] = useState('')
+  const [creating, setCreating] = useState(false)
+  const [createError, setCreateError] = useState('')
+  const [query, setQuery] = useState('')
+  const [activity, setActivity] = useState<'workspaces' | 'canvases'>('workspaces')
+
+  useEffect(() => {
+    const subscription = liveQuery(loadLibrary).subscribe({
+      next: setLibrary,
+      error: () => setIndexFailed(true),
+    })
+    return () => subscription.unsubscribe()
+  }, [])
+
+  const index = useMemo(() => library && buildLibraryIndex(library), [library])
+  const indexSummary = index ? [
+    `${index.workspaces.length} ${index.workspaces.length === 1 ? 'workspace' : 'workspaces'}`,
+    `${index.totalCanvases} ${index.totalCanvases === 1 ? 'canvas' : 'canvases'}`,
+    `${index.totalItems} ${index.totalItems === 1 ? 'element' : 'elements'} indexed`,
+  ].join(' · ') : 'Reading your saved workspaces…'
+  const search = query.trim().toLowerCase()
+  const results = index && search ? [...index.workspaceEntries, ...index.canvasEntries, ...index.elementEntries]
+    .filter((entry) => `${entry.title} ${entry.path} ${entry.kind}`.toLowerCase().includes(search)) : []
+  const activityEntries = index ? (activity === 'workspaces' ? index.workspaceEntries : index.canvasEntries) : []
+  const mostVisited = activityEntries.filter((entry) => entry.visits > 0).sort((a, b) => b.visits - a.visits || a.title.localeCompare(b.title)).slice(0, 4)
+  const leastViewed = [...activityEntries].sort((a, b) => a.visits - b.visits || a.title.localeCompare(b.title)).slice(0, 4)
+
+  async function addWorkspace(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const title = name.trim()
+    if (!title || creating) return
+
+    setCreating(true)
+    setCreateError('')
+    try {
+      await createWorkspace(title)
+      setName('')
+    } catch {
+      setCreateError('Candor could not create this workspace. Try again.')
+    } finally {
+      setCreating(false)
+    }
+  }
+
+  return (
+    <div className="library-shell">
+      <header className="library-header">
+        <a className="brand" href="/" aria-label="Candor home"><span className="brand-mark">c</span><span>Candor</span></a>
+        <span>Dashboard</span>
+      </header>
+      <main className="library-main">
+        <section className="library-intro" aria-labelledby="library-title">
+          <div>
+            <h1 id="library-title">Your workspaces</h1>
+            <p>Open a workspace to pick up where you left off.</p>
+          </div>
+          <form className="library-create" onSubmit={addWorkspace}>
+            <label className="library-sr-only" htmlFor="workspace-name">Workspace name</label>
+            <input id="workspace-name" value={name} onChange={(event) => setName(event.target.value)} placeholder="Workspace name" maxLength={80} required />
+            <button type="submit" disabled={!index || !name.trim() || creating}><Plus size={16} />{creating ? 'Creating…' : 'Create workspace'}</button>
+            {createError && <p role="alert">{createError}</p>}
+          </form>
+        </section>
+
+        <section className="library-index" aria-labelledby="global-index-title">
+          <div className="library-index-info">
+            <div className="library-index-icon"><Search size={20} /></div>
+            <div>
+              <div className="library-index-heading">
+                <h2 id="global-index-title">Global index</h2>
+                <span className="library-status" role="status">{index && !indexFailed && <Check size={12} />}{indexFailed ? 'Unavailable' : index ? 'Up to date' : 'Loading index'}</span>
+              </div>
+              <p>{indexFailed ? 'Candor could not read local storage.' : indexSummary}</p>
+            </div>
+          </div>
+          <div className="library-search">
+            <label className="library-sr-only" htmlFor="library-search">Search all workspaces</label>
+            <Search size={17} />
+            <input id="library-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search all workspaces…" disabled={!index} />
+          </div>
+          {search && index && <div className="library-results">
+            <p role="status">{results.length ? `${results.length} ${results.length === 1 ? 'result' : 'results'}` : 'No matches. Try a workspace, canvas, or note name.'}</p>
+            {results.length > 0 && <ul>{results.map((entry) => <li key={entry.id}>
+              <a href={entry.href}><span><strong>{entry.title}</strong><small>{entry.path || entry.kind}</small></span><span className="library-result-kind">{entry.kind}<ArrowUpRight size={14} /></span></a>
+            </li>)}</ul>}
+          </div>}
+        </section>
+
+        <div className="library-grid">
+          <section className="library-card" aria-labelledby="workspaces-title">
+            <div className="library-card-heading"><h2 id="workspaces-title">Workspaces</h2><span>{index?.workspaces.length ?? '—'}</span></div>
+            <div className="library-table-scroll">
+              <table className="library-table" aria-labelledby="workspaces-title">
+                <thead><tr><th scope="col">Name</th><th scope="col">Canvases</th><th scope="col">Elements</th><th scope="col">Visits</th><th scope="col">Last opened</th><th scope="col">Last edited</th></tr></thead>
+                <tbody>
+                  {index?.workspaces.map(({ root, canvasCount, itemCount, modifiedAt }) => (
+                    <tr key={root.id}>
+                      <th scope="row"><a href={workspaceUrl(root.id)}><Layers2 size={15} /><span>{root.title}</span><ArrowRight size={14} /></a></th>
+                      <td>{canvasCount}</td><td>{itemCount}</td><td>{root.visitCount}</td>
+                      <td>{root.lastVisitedAt ? dateFormat.format(root.lastVisitedAt) : 'Never'}</td>
+                      <td>{dateFormat.format(modifiedAt)}</td>
+                    </tr>
+                  ))}
+                  {!index?.workspaces.length && <tr><td colSpan={6} className="library-empty-row">{indexFailed ? 'Workspaces unavailable.' : index ? 'No workspaces yet. Create one to start your first canvas.' : 'Loading workspaces…'}</td></tr>}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <aside className="library-card library-activity" aria-labelledby="activity-title">
+            <div className="library-card-heading"><h2 id="activity-title">Activity</h2></div>
+            <div className="library-toggle" role="group" aria-label="Activity type">
+              <button type="button" aria-pressed={activity === 'workspaces'} onClick={() => setActivity('workspaces')}>Workspaces</button>
+              <button type="button" aria-pressed={activity === 'canvases'} onClick={() => setActivity('canvases')}>Canvases</button>
+            </div>
+            <ActivityList title="Most visited" entries={mostVisited} empty={index ? 'No visits yet.' : 'Activity unavailable.'} />
+            <ActivityList title="Least viewed" entries={leastViewed} empty={index ? (activity === 'workspaces' ? 'No workspaces yet.' : 'No nested canvases yet.') : 'Activity unavailable.'} />
+          </aside>
+        </div>
+      </main>
+    </div>
+  )
+}
+
+function ActivityList({ title, entries, empty }: { title: string; entries: CanvasIndexEntry[]; empty: string }) {
+  return <section className="library-ranking">
+    <h3>{title}</h3>
+    {entries.length ? <ul>{entries.map((entry) => <li key={entry.id}>
+      <a href={entry.href}><span><strong>{entry.title}</strong>{entry.path && <small>{entry.path}</small>}</span><small>{entry.visits} {entry.visits === 1 ? 'visit' : 'visits'}</small></a>
+    </li>)}</ul> : <p>{empty}</p>}
+  </section>
+}

@@ -19,6 +19,17 @@ export const defaultCanvas = (): CanvasRecord => ({
   camera: { x: 0, y: 0, zoom: 1 }, createdAt: Date.now(), modifiedAt: Date.now(), lastVisitedAt: null, visitCount: 0, visits: [],
 })
 
+export function recordCanvasVisit(canvas: CanvasRecord, now: number): CanvasRecord {
+  return { ...canvas, lastVisitedAt: now, visitCount: canvas.visitCount + 1, visits: [...canvas.visits, now] }
+}
+
+export function workspaceUrl(rootId: string, canvasId = rootId, itemId?: string) {
+  const query = new URLSearchParams()
+  if (canvasId !== rootId) query.set('canvas', canvasId)
+  if (itemId) query.set('item', itemId)
+  return `/app/workspace/${encodeURIComponent(rootId)}${query.size ? `?${query}` : ''}`
+}
+
 export function worldToScreen(point: Point, camera: Camera): Point {
   return { x: point.x * camera.zoom + camera.x, y: point.y * camera.zoom + camera.y }
 }
