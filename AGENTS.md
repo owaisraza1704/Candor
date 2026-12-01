@@ -28,3 +28,11 @@ No testing framework or coverage threshold is currently configured. For canvas c
 ## Commits and Pull Requests
 
 Existing commits use short, imperative messages with prefixes such as `feat:`, `docs:`, and `chore:`. Keep commits focused on a coherent change. Pull requests should describe the user-visible behavior and verification performed, link a relevant issue when available, and include screenshots or a short recording for visual or interaction changes.
+
+## Build with Codex Contest
+
+Candor is being built individually as a new project for the GeeksforGeeks × OpenAI contest. Keep the work within the one-month challenge window established by the workshop. Do not include confidential employer code, customer data, credentials, or other private material. The GitHub repository must be public and include the source, commit history, this `AGENTS.md`, and tests.
+
+Take the project through all eight contest stages: Understand, Plan, Build, Test, Review, Document, Ship, and Automate. Keep `CODEX_EVIDENCE.md` current throughout development. Record the prompts and project instructions given to Codex, its tasks and significant actions, files created or changed, debugging steps, models and reasoning effort used, human decisions, and verification outcomes. Link supporting sessions, commits, test results, and other artifacts when available. Do not guess missing historical details.
+
+Prioritize the product and its core user workflows first. Complete the live release or runnable release and its setup instructions when the project is ready to ship, near the end of the work. A live project URL or runnable release with clear setup instructions is required for submission. Pull requests with `@codex` review, scheduled tasks, skills, and GitHub Actions are optional additions where they support the project.
