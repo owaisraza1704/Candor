@@ -290,7 +290,7 @@ export default function App() {
 
   return <main className="app-shell">
     <header className="topbar">
-      <button className="brand" onClick={() => setDashboardOpen(true)} aria-label="Open workspace dashboard"><span className="brand-mark">c</span><span>Candor</span></button>
+      <a className="brand" href="/" aria-label="Candor home"><span className="brand-mark">c</span><span>Candor</span></a>
       <div className="breadcrumbs">{path.map((canvas, index) => <span className="crumb-wrap" key={canvas.id}>{index > 0 && <ChevronRight size={13} />}<button className={index === path.length - 1 ? 'crumb current' : 'crumb'} onClick={() => navigateToCanvas(canvas.id)}>{canvas.title}</button></span>)}</div>
       <div className="top-actions"><span className="save-state"><span className="save-dot" />{saving ? 'Saving' : 'Saved locally'}</span><button className="icon-button" title="Open index" onClick={() => setIndexOpen((open) => !open)}><Search size={17} /></button><button className="icon-button" title="Dashboard" onClick={() => setDashboardOpen(true)}><Layers2 size={17} /></button><button className="text-button" onClick={() => void exportWorkspace()}><FileDown size={15} /> Export</button><label className="text-button import-button"><FileUp size={15} /> Import<input type="file" accept=".json,application/json" onChange={(event) => { const file = event.target.files?.[0]; if (file) void importWorkspace(file); event.currentTarget.value = '' }} /></label></div>
     </header>
