@@ -64,7 +64,7 @@ The goal is not another document editor or whiteboard. It is a personal space fo
 
 ### 2.4 Automatic knowledge index
 
-Every canvas has a current-canvas index listing its immediate contents: sub-canvases, text, images, drawings and lines/connections. The dashboard has an entire-workspace index spanning every descendant, no matter how deeply nested.
+Every canvas has a current-canvas index listing its immediate contents: sub-canvases, text, images, drawings and lines/connections. The dashboard has a global index spanning all workspaces and their nested content.
 
 **Suggested interaction details:**
 
@@ -86,12 +86,11 @@ Distinguish low frequency from low value: activity metrics are discovery signals
 
 ### 3.1 Main dashboard
 
-The dashboard is an entrance to the workspace, not an alternative way to lay out note content. Proposed sections:
+The landing page opens the dashboard. Each workspace has its own canvas tree. The dashboard provides:
 
-- Open the root canvas / existing canvases.
-- Entire-workspace recursive index with full content search.
-- Recently visited, most visited, least visited and forgotten canvases.
-- Optional canvas/element counts and recent activity.
+- Creation of named workspaces and a table for tracking and opening them.
+- Global index status, content counts, and search across workspaces.
+- Most visited and least viewed rankings for workspaces and nested canvases.
 
 ### 3.2 Canvas page
 

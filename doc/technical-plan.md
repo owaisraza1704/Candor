@@ -19,7 +19,7 @@ The first implementation will be a **web application**. Native desktop and mobil
 - Zoom into a child canvas to enter it; zoom out to return to its parent.
 - Preserve the user's spatial arrangement; no semantic zooming, automatic rearrangement or alternate note layouts.
 - Minimal, Allume-inspired editing interface, with an automatic local index and minimap on each canvas.
-- Dashboard with an entire-workspace index and canvas visit history for rediscovery.
+- Dashboard with workspace creation, a workspace table, a global index, and visit rankings for rediscovery.
 
 ### Proposed engineering principles
 
@@ -341,25 +341,17 @@ Each canvas has an automatically generated index of its immediate elements:
 
 Use meaningful labels derived from headings, text excerpts or image filenames/captions. Selecting an index entry should focus and temporarily highlight its element.
 
-### 10.3 Global workspace index
+### 10.3 Global index
 
-The dashboard index covers every canvas and nested element. Search results should include the owning canvas and navigational path. Selecting a result should enter the correct canvas and focus the target element.
+The dashboard index covers every saved workspace, canvas, and nested item. The index is derived from a live IndexedDB query. Results give the owning workspace and canvas path. Selecting an item opens the correct canvas and focuses the target.
 
 The proposed index should update after creation, content edits, movement, renaming and deletion. Indexing must not depend on whether a canvas is mounted or has ever been visited. Select a browser-compatible search strategy during implementation; SQLite FTS5 is not assumed for the web MVP.
 
 ## 11. Visit analytics and dashboard
 
-Track intentional openings of individual canvases. Preview rendering, minimap rendering and indexing must not count as visits.
+Each named workspace is identified by the stable ID of its root canvas. Existing roots appear in the workspace table without a storage migration. The table aggregates canvas and element counts and the latest edit for each tree. The editor loads the selected tree, and saved changes are scoped to that tree.
 
-Suggested metadata:
-
-- Total visit count and last visited timestamp.
-- Optional recent-period visit count and active session duration.
-- Created and last modified timestamps.
-
-The dashboard should make recently visited, highly visited, least visited and long-unvisited canvases accessible. Use activity for discovery, not as a measure of a note's intrinsic importance. Exact visit deduplication and forgotten-note thresholds remain open decisions.
-
-The dashboard also hosts the global workspace index. It is not an alternative arrangement of canvas content.
+Opening a workspace from outside its editor increments its visit count. Opening a nested canvas increments that canvas's visit count. Activity ranks workspaces and nested canvases by lifetime visits, including unopened entries in the least viewed lists.
 
 ## 12. Performance and interaction quality
 
