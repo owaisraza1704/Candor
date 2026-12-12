@@ -217,6 +217,80 @@ Create one complete entry per meaningful task and cover all eight required stage
 - **Verification performed** — `npm run build` and `git diff --check` passed. Inspected the landing page and dashboard at 1440 px and 390 px. In the canvas editor, created a note and verified DM Sans was loaded and used for the note, brand, breadcrumb, and toolbar buttons.
 - **Evidence links** — [Shared styles](src/styles.css), [Landing styles](src/landing.css), and [Dashboard styles](src/dashboard.css).
 
+### CND-011 Understand, Build, and Test — Browse the global canvas tree
+
+- **Date and timezone** — 2026-12-02, Asia/Kolkata
+- **Initial prompt** — The user requested “a tree like global index where we can really look what all canvases are present” and a list of available canvases within each workspace. They supplied screenshots of the current global index and a reference index.
+- **Model and reasoning effort** — `gpt-6.2-sol` / `high`. [Stage record](evidence/stages/08-global-index-tree.md)
+- **Project instructions and design decisions** — Follow `AGENTS.md` and keep the evidence pack current. Show workspace roots initially. Provide branch controls, Expand all, and direct canvas links. Keep canvas elements available through search.
+- **Codex actions** — Updated the functional requirements first. Built the tree from the existing local index and reused its canvas links. Added keyboard accessible disclosure buttons and kept branch expansion when clearing a search.
+- **Files modified** — `src/library.ts`, `src/Dashboard.tsx`, `src/dashboard.css`, the product documents under `doc/`, and this evidence pack.
+- **Verification performed** — `npm run build` and `git diff --check` passed. In a separate Playwright profile with two workspaces, verified individual expansion, Expand all, Collapse all, note search, and restoration of expanded branches after clearing search. The workspace visit counts stayed at zero while browsing. Opening a canvas three levels deep loaded the correct editor route and breadcrumbs. Inspected the expanded tree at 1440 px and 390 px.
+- **Evidence links** — [Dashboard](src/Dashboard.tsx), [Library index](src/library.ts), and [Functional requirements](doc/Candor%20Functional%20Requirements.md).
+
+### CND-012 Understand, Build, and Test — Rename a workspace
+
+- **Date and timezone** — 2026-12-04, Asia/Kolkata
+- **Initial prompt** — “now the next logical step would be the ability to rename the workspace”
+- **Model and reasoning effort** — `gpt-6.2-sol` / `high`. [Stage record](evidence/stages/09-workspace-rename.md)
+- **Project instructions and decisions** — Follow `AGENTS.md` and keep the evidence pack current. Put Rename on the dashboard row. Use the existing workspace name length limit and keep the existing canvas IDs and links.
+- **Codex actions** — Documented the requirement. Added a prefilled rename dialog and a Dexie update for the root canvas title. Checked the editor save path and preserved the persisted title when an already open editor tab saves later.
+- **Files modified** — `src/Dashboard.tsx`, `src/dashboard.css`, `src/storage.ts`, `doc/Candor Functional Requirements.md`, and this evidence pack.
+- **Verification performed** — `npm run build` and `git diff --check` passed. In Playwright, confirmed that a blank name could not be saved, Escape discarded the draft, and Enter saved the trimmed name. Verified the updated table, tree, and search path, then reopened the original workspace URL after reload. Confirmed the nested canvas remained present and an edit from a tab opened before the rename preserved both the new title and the note edit.
+- **Evidence links** — [Dashboard](src/Dashboard.tsx), [Storage](src/storage.ts), and [Functional requirements](doc/Candor%20Functional%20Requirements.md).
+
+### CND-013 Build and Test — Navigate with the right-edge minimap
+
+- **Date and timezone** — 2026-12-12, Asia/Kolkata
+- **Initial prompt** — Make the minimap interactive, slide it in from a right-edge arrow, show the full active canvas and current view, and move the view when the user selects a point on the map.
+- **Model and effort** — `gpt-6.2-sol` / `high`. See the [stage record](evidence/stages/14-interactive-minimap.md) for the session and turn.
+- **Implementation** — Added the drawer and measured the canvas viewport. The map fits the active canvas's elements and the current viewport. Pointer and keyboard navigation move the camera at its current zoom.
+- **Verification** — `npm run build && git diff --check` exited `0`. Playwright verified right-edge toggling, clicks in opposite offscreen corners, the outline after zoom and resize, drag and keyboard navigation, touch tap, and isolation from the drawing tool and other canvases.
+
+### CND-014 Build and Test — Put the Element index below the minimap
+
+- **Date and timezone** — 2026-12-12, Asia/Kolkata
+- **Initial prompt** — Move the minimap up and add a second right-edge popup for a simple list and counts of canvas elements.
+- **Model and effort** — `gpt-6.2-sol` / `high`. See the [stage record](evidence/stages/15-element-index-drawer.md) for the session and turn.
+- **Implementation** — Reused the slide-out behavior for two independent drawers. Moved the active canvas's index into the lower drawer and rendered its direct elements in flat groups with counts.
+- **Verification** — `npm run build && git diff --check` exited `0`. Playwright checked drawer placement and independent toggling, grouped counts and live changes, offscreen focus, child-canvas contents, long-list scrolling, and minimap navigation.
+
+### CND-015 Build and Test — Preview one level in the Element index
+
+- **Date and timezone** — 2026-12-12, Asia/Kolkata
+- **Initial prompt** — Limit sub-canvas previews to one level and label unnamed drawings Drawing 1, Drawing 2, and so on.
+- **Model and effort** — `gpt-6.2-sol` / `high`. See the [stage record](evidence/stages/16-element-index-previews.md) for the session and turn.
+- **Implementation** — Added independently expandable sub-canvas rows with a flat preview of their immediate contents. Generated per-canvas display labels for unnamed drawings, lines, and arrows.
+- **Verification** — `npm run build && git diff --check` exited `0`. Playwright checked one-level previews, independent branch toggling, empty sub-canvases, stable camera position, numbered labels, and the existing drawer behavior.
+
+### CND-016 Build and Test — Give text boxes titles and fix index overflow
+
+- **Date and timezone** — 2026-12-12, Asia/Kolkata
+- **Initial prompt** — Stop longer text from widening the Element index, give text boxes separate title and content fields, and truncate long titles in the index.
+- **Model and effort** — `gpt-6.2-sol` / `high`. See the [stage record](evidence/stages/17-textbox-titles.md) for the session and turn.
+- **Implementation** — Added separate title and body fields on the canvas using the existing stored title and text properties. Made text box titles the index labels while keeping both fields searchable. Bounded the drawer grid and used single-line ellipses for long labels.
+- **Verification** — `npm run build && git diff --check` exited `0`. Playwright reproduced the widening before the change. Afterward, the drawer retained its width as both fields grew. The browser also checked nested preview truncation, persistence, body scrolling, and dashboard search.
+
+### CND-017 Build and Test — Make the canvas drawer tabs taller
+
+- **Date and timezone** — 2026-12-12, Asia/Kolkata
+- **Initial prompt** — Make the right-edge minimap and Element index tabs a bit taller.
+- **Implementation** — Increased the shared tab height from 44 px to 56 px in `src/canvas-drawers.css`.
+- **Verification** — `npm run build && git diff --check` exited `0`. Playwright measured both tabs at 56 px while closed and open. See the [Element index drawer stage](evidence/stages/15-element-index-drawer.md) for the session metadata.
+- **Screenshot follow-up** — Increased both tabs to 112 px after the user marked the desired height. The build passed, and Playwright measured 112 px for both tabs with the drawers closed and open.
+
+### CND-018 Build and Test — Clarify Candor navigation
+
+- **Date and timezone** — 2026-12-12, Asia/Kolkata
+- **Initial prompt** — Redesign the navbar, remove the editor's import and export buttons, and make workspace navigation clearer.
+- **Model and effort** — `gpt-6.2-sol` / `high`. See the [stage record](evidence/stages/18-product-navigation.md) for the resumed turn and checks.
+- **Implementation** — Shared a product header across the dashboard and editor. Labeled the dashboard route Workspaces across the app, highlighted the current canvas in its breadcrumb path, and moved backup actions into Workspace files on the dashboard.
+- **Verification** — `npm run build && git diff --check` exited `0`. Playwright checked routes, ancestor jumps, saving on editor exit, header layout at 320 and 390 px, and a backup export and re-import.
+
+## Audit pack
+
+The [audit evidence pack](EVIDENCE_PACK.md) maps these narrative entries to Git history and verified agent metadata. It also records independent review findings and the latest command output. Use the audit pack for submission and retain this file as the development narrative.
+
 ## Reconstructed project history
 
 Use this section only for earlier work whose original Codex sessions can be recovered. The Git history currently shows project milestones, but it does not reveal the prompts, model, reasoning effort, or whether Codex performed each action. Do not infer those details from commit messages.

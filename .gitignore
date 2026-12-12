@@ -2,3 +2,6 @@ node_modules/
 dist/
 *.tsbuildinfo
 .DS_Store
+evidence/logs/raw/
+.env
+.env.*
