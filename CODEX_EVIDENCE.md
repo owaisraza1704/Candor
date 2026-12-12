@@ -303,6 +303,22 @@ Create one complete entry per meaningful task and cover all eight required stage
 - **Implementation** — Extended the existing color picker to canvas backgrounds. Draw, Text, Text Box, and Background keep their active tool when options are hidden. Erase shows a custom cursor over the canvas.
 - **Verification** — The build, type-check, and whitespace check exited `0`. Playwright verified option toggles, custom color persistence, mobile picker layout, erasing with the new cursor, and undo.
 
+### CND-021 Build and Test — Delete a selected element
+
+- **Date and timezone** — 2026-12-12, Asia/Kolkata
+- **Initial prompt** — Select an element and click a Delete button to remove it.
+- **Model and effort** — `gpt-6.2-sol` / `high`. [Stage record](evidence/stages/21-delete-selected-element.md)
+- **Implementation** — Labeled the contextual Delete action, added a trash icon, and reused the same removal handler for Delete and Erase.
+- **Verification** — The build, type-check, and whitespace check exited `0`. Playwright verified selection, deletion, undo and redo, dashboard search, persistence, and keyboard use at 320 px.
+
+### CND-022 Understand, Build, and Test — Redesign the landing page and dashboard
+
+- **Date and timezone** — 2026-12-12, Asia/Kolkata
+- **Initial prompt** — Use the supplied Figma and Dribbble resources as visual inspiration and redesign the home and dashboard pages. The user was happy with the canvas workspace.
+- **Model and effort** — `gpt-6.2-sol` / `high`. [Stage record](evidence/stages/22-landing-and-dashboard-redesign.md)
+- **Implementation** — Built a landing page with an original example canvas, a pine and lime palette, and a direct workspace link. Reorganized the dashboard around section navigation, live totals, the workspace table, and the global index.
+- **Verification** — The build, type-check, and whitespace check exited `0`. Playwright verified the redesigned pages, workspace workflows, global search, activity, mobile layout, and backup export and re-import.
+
 ## Audit pack
 
 The [audit evidence pack](EVIDENCE_PACK.md) maps these narrative entries to Git history and verified agent metadata. It also records independent review findings and the latest command output. Use the audit pack for submission and retain this file as the development narrative.

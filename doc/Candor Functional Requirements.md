@@ -1,4 +1,4 @@
-Candor is a personal knowledge app where users organize freeform canvases into multiple named workspaces. The landing page leads to a dashboard for creating, tracking, and opening workspaces and finding content across them. Authoring takes place on the canvas.
+Candor is a personal knowledge app where users organize freeform canvases into multiple named workspaces. The landing page explains the product through an example canvas and leads to a dashboard for creating, tracking, and opening workspaces and finding content across them. The landing page and dashboard adapt to narrow screens. Authoring takes place on the canvas.
 
 # Canvas hierarchy and editing
 
@@ -8,7 +8,7 @@ Candor is a personal knowledge app where users organize freeform canvases into m
 
 **FR-03 — Editing tools.** The toolbar offers Draw, Text, Text Box, Line, Arrow, and Canvas. Draw provides fine, pen, and marker widths, preset colors, and a color picker. Text places a plain label. Text Box places a note with a separate title, scrollable multiline body, and configurable fill. Both text tools offer color, size, and font presets before placement and when selected. Line and Arrow connect two points by dragging. Canvas creates a sub-canvas. Select, Pan, Image, Erase, Undo, and Redo remain available for editing and navigation.
 
-Clicking an active tool with options hides its options. Clicking it again reopens them. Erase displays an eraser cursor over the canvas.
+Clicking an active tool with options hides its options. Clicking it again reopens them. Selecting an element shows a Delete button above the toolbar. Delete removes the selected element and Undo restores it. Erase displays an eraser cursor over the canvas.
 
 Existing text boxes retain their titles and body text. A box without a title is labeled Untitled text box in the index. Plain text uses its content as the index label and can be found through global search.
 
@@ -33,6 +33,8 @@ The global index also lists workspaces and their nested canvases as a tree. User
 **FR-09 — Activity.** Each entry into a workspace from outside its editor counts as one workspace visit, including entry through a global result. Opening a nested canvas counts as a canvas visit. An element result can open its containing canvas. Previews, dashboard views, and minimap navigation do not count. Rankings use saved lifetime visits, include zero visits in the least viewed list, and omit zero visits from the most visited list.
 
 **FR-10 — Dashboard.** `/app` opens the dashboard. Users can create a named workspace and track all workspaces in a table showing their canvas and element counts, visits, last opened time, and last edited time. Each row opens the workspace's root canvas and offers a rename action. Renaming updates the workspace name in the dashboard, index, and editor, while preserving its link and canvas tree. The dashboard shows separate most visited and least viewed rankings for workspaces and nested canvases. Root canvas activity appears under Workspaces. The editor offers a way back to the dashboard. An existing canvas tree appears as a workspace with its content and layout intact.
+
+The dashboard offers direct navigation to the overview, global index, activity, and workspace files. Its overview displays current totals for workspaces, canvases, and indexed elements. The empty state offers an action that focuses the workspace creation form.
 
 # Saving and portability
 
