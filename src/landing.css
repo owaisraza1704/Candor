@@ -20,7 +20,8 @@ body:has(.landing-page) {
 .landing-brand-mark { width: 29px; height: 29px; display: grid; place-items: center; border-radius: 9px 9px 9px 3px; background: #a65138; color: #fff8e9; font-size: 19px; line-height: 1; }
 .landing-nav nav { display: flex; gap: 34px; margin: 0 auto; color: #77786d; font-size: 12px; }
 .landing-nav nav a:hover,.landing-footer a:hover { color: var(--accent); }
-.landing-nav-cta { display: inline-flex; align-items: center; gap: 9px; font-size: 12px; font-weight: 600; }
+.landing-nav-cta { display: inline-flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 8px; background: #eadbc3; font-size: 13px; font-weight: 600; }
+.landing-nav-cta:hover { background: #e5d2b4; }
 .landing-nav-cta svg,.landing-inline-link svg { color: var(--accent); }
 
 .landing-hero { max-width: 1320px; min-height: 670px; margin: auto; padding: 82px 7.2% 68px; display: grid; grid-template-columns: .91fr 1.09fr; align-items: center; position: relative; }

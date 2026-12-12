@@ -1,4 +1,4 @@
-import { workspaceUrl, type CanvasElement, type CanvasRecord, type Workspace } from './model'
+import { getTextBoxTitle, workspaceUrl, type CanvasElement, type CanvasRecord, type Workspace } from './model'
 
 type IndexEntry = {
   id: string
@@ -6,6 +6,7 @@ type IndexEntry = {
   path: string
   kind: string
   href: string
+  text?: string
 }
 
 export type CanvasIndexEntry = IndexEntry & { visits: number; children: CanvasIndexEntry[] }
@@ -64,7 +65,14 @@ export function buildLibraryIndex(library: Workspace) {
       for (const item of itemsByCanvas.get(canvas.id) ?? []) {
         if (item.type === 'canvas') continue
         const kind = itemLabels[item.type]
-        elementEntries.push({ id: item.id, title: item.text?.trim() || item.title?.trim() || kind, path: canvasPath, kind, href: workspaceUrl(root.id, canvas.id, item.id) })
+        elementEntries.push({
+          id: item.id,
+          title: item.type === 'text' ? getTextBoxTitle(item) : item.text?.trim() || item.title?.trim() || kind,
+          text: item.type === 'text' ? item.text : undefined,
+          path: canvasPath,
+          kind,
+          href: workspaceUrl(root.id, canvas.id, item.id),
+        })
         itemCount += 1
       }
       for (const child of childrenByParent.get(canvas.id) ?? []) {

@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { liveQuery } from 'dexie'
 import { ArrowRight, ArrowUpRight, Check, ChevronRight, Layers2, Pencil, Plus, Search, Square } from 'lucide-react'
+import ProductHeader from './ProductHeader'
+import WorkspaceFiles from './WorkspaceFiles'
 import { buildLibraryIndex, type CanvasIndexEntry } from './library'
 import { workspaceUrl, type CanvasRecord, type Workspace } from './model'
 import { createWorkspace, loadLibrary, renameWorkspace } from './storage'
@@ -34,7 +36,7 @@ export default function Dashboard() {
   ].join(' · ') : 'Reading your saved workspaces…'
   const search = query.trim().toLowerCase()
   const results = index && search ? [...index.workspaceEntries, ...index.canvasEntries, ...index.elementEntries]
-    .filter((entry) => `${entry.title} ${entry.path} ${entry.kind}`.toLowerCase().includes(search)) : []
+    .filter((entry) => `${entry.title} ${entry.path} ${entry.kind} ${entry.text ?? ''}`.toLowerCase().includes(search)) : []
   const activityEntries = index ? (activity === 'workspaces' ? index.workspaceEntries : index.canvasEntries) : []
   const mostVisited = activityEntries.filter((entry) => entry.visits > 0).sort((a, b) => b.visits - a.visits || a.title.localeCompare(b.title)).slice(0, 4)
   const leastViewed = [...activityEntries].sort((a, b) => a.visits - b.visits || a.title.localeCompare(b.title)).slice(0, 4)
@@ -58,10 +60,7 @@ export default function Dashboard() {
 
   return (
     <div className="library-shell">
-      <header className="library-header">
-        <a className="brand" href="/" aria-label="Candor home"><span className="brand-mark">c</span><span>Candor</span></a>
-        <span>Dashboard</span>
-      </header>
+      <ProductHeader />
       <main className="library-main">
         <section className="library-intro" aria-labelledby="library-title">
           <div>
@@ -100,7 +99,7 @@ export default function Dashboard() {
           {search && index && <div className="library-results">
             <p role="status">{results.length ? `${results.length} ${results.length === 1 ? 'result' : 'results'}` : 'No matches. Try a workspace, canvas, or note name.'}</p>
             {results.length > 0 && <ul>{results.map((entry) => <li key={entry.id}>
-              <a href={entry.href}><span><strong>{entry.title}</strong><small>{entry.path || entry.kind}</small></span><span className="library-result-kind">{entry.kind}<ArrowUpRight size={14} /></span></a>
+              <a href={entry.href}><span><strong title={entry.title}>{entry.title}</strong><small>{entry.path || entry.kind}</small></span><span className="library-result-kind">{entry.kind}<ArrowUpRight size={14} /></span></a>
             </li>)}</ul>}
           </div>}
         </section>
@@ -143,6 +142,7 @@ export default function Dashboard() {
             <ActivityList title="Least viewed" entries={leastViewed} empty={index ? (activity === 'workspaces' ? 'No workspaces yet.' : 'No nested canvases yet.') : 'Activity unavailable.'} />
           </aside>
         </div>
+        {index && !indexFailed && <WorkspaceFiles workspaces={index.workspaces.map(({ root }) => root)} />}
       </main>
       {editingWorkspace && <RenameWorkspaceDialog workspace={editingWorkspace} onDismiss={() => setEditingWorkspace(null)} />}
     </div>

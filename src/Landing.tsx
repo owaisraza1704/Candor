@@ -8,7 +8,7 @@ export default function Landing() {
         <a href="#why-candor">Why Candor</a>
         <a href="#how-it-works">How it works</a>
       </nav>
-      <a className="landing-nav-cta" href="/app">Open Candor <ArrowUpRight size={15} /></a>
+      <a className="landing-nav-cta" href="/app">Workspaces <ArrowRight size={15} aria-hidden="true" /></a>
     </header>
 
     <section className="landing-hero">
@@ -92,6 +92,6 @@ export default function Landing() {
       <span className="landing-final-foot">A quiet place to think, made one idea at a time.</span>
     </section>
 
-    <footer className="landing-footer"><a className="landing-brand" href="/" aria-label="Candor home"><span className="landing-brand-mark">c</span><span>Candor</span></a><span>Think freely. Find everything.</span><a href="/app">Open dashboard <ArrowUpRight size={14} /></a></footer>
+    <footer className="landing-footer"><a className="landing-brand" href="/" aria-label="Candor home"><span className="landing-brand-mark">c</span><span>Candor</span></a><span>Think freely. Find everything.</span><a href="/app">Workspaces <ArrowRight size={14} aria-hidden="true" /></a></footer>
   </main>
 }

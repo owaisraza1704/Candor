@@ -325,13 +325,13 @@ No server, accounts or cloud sync are required for the initial proof of concept.
 
 ### 10.1 Minimap
 
-Render simplified element bounds for the active canvas and a viewport rectangle. Determine the occupied scene bounds without treating the infinite world as a fixed-size bitmap.
+Show the minimap in a collapsible right-edge drawer. Fit the active canvas's element bounds and its visible viewport into an SVG view box. Measure the canvas area so the viewport outline tracks resizing as well as pan and zoom.
 
-Clicking or dragging within the minimap should move the active camera. The minimap is a navigation aid, not an alternative content view.
+Convert the position of a click or drag from screen coordinates to world coordinates using the SVG transform. Center the camera on that point at the current zoom.
 
 ### 10.2 Local index
 
-Each canvas has an automatically generated index of its immediate elements:
+The Element index opens from a separate right-edge tab below the minimap. It lists the active canvas's immediate elements and counts by type:
 
 - Child canvases.
 - Text and text boxes.
@@ -339,7 +339,7 @@ Each canvas has an automatically generated index of its immediate elements:
 - Drawings.
 - Lines and connections.
 
-Use meaningful labels derived from headings, text excerpts or image filenames/captions. Selecting an index entry should focus and temporarily highlight its element.
+Use each text box's title as its index label and keep its body searchable in the global index. Long labels are clipped to one line with an ellipsis. Unnamed drawings, lines, and arrows use numbered display labels for each canvas. Selecting a main index entry focuses and temporarily highlights its element. Expanding a direct sub-canvas lists its immediate contents in the drawer at a single level of indentation.
 
 ### 10.3 Global index
 

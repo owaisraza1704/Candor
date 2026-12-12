@@ -8,19 +8,21 @@ Candor is a personal knowledge app where users organize freeform canvases into m
 
 **FR-03 — Editing tools.** A floating toolbar provides select, pan, new canvas, text, freehand, image, line, curve, arrow, shapes, and eraser tools. Users can place, select, move, edit, and remove elements and connect items with lines or arrows. Selection reveals the applicable formatting controls. The canvas keeps the arrangement the user creates.
 
+Each text box stores a title and a multiline body. The body scrolls within the box as needed. Existing body text is preserved, and a box without a title is labeled Untitled text box in the index.
+
 **FR-04 — Canvas appearance.** Users can customize each canvas independently with a background color, plain, dotted, grid, or ruled backgrounds, and a wallpaper. Users can adjust applicable element appearance, including text color, typography, borders, opacity, line thickness, curvature, and arrowheads.
 
 # Navigation
 
 **FR-05 — Zoom and direct entry.** Zooming within the active canvas changes magnification while preserving its content and layout. A deliberate zoom into a child frame past an entry threshold opens that child. Zooming out past an exit threshold returns to the immediate parent. Double-clicking a child frame opens it directly. Entry and exit use a smooth transition, and the root canvas has no parent to exit to.
 
-**FR-06 — Breadcrumbs, Back, and minimap.** Breadcrumbs show the path to the current canvas and let users jump directly to any ancestor. Back returns to the previous canvas in navigation history and restores that view's pan position and zoom. Each canvas has a collapsible minimap that shows its contents and the current viewport and lets users navigate within it.
+**FR-06 — Breadcrumbs, Back, and minimap.** The product header links to the landing page through the Candor brand and to the dashboard through Workspaces. The editor shows the current canvas by name and lets users jump directly to any ancestor in the breadcrumb path. Back returns to the previous canvas in navigation history and restores that view's pan position and zoom. The minimap starts closed and slides in from the right edge when the user selects the arrow. It shows all elements on the active canvas, including those outside the current view, and outlines the visible area. Clicking, tapping, or dragging on the map centers the canvas view on the chosen location at the current zoom. Arrow keys move the view while the map has focus.
 
 # Indexing and search
 
-**FR-07 — Local index.** Each canvas has a collapsible index of its immediate contents, grouped by type with counts. It lists direct child canvases without including their contents. Candor derives labels from available content, such as a text heading or opening words, or an image caption or filename. Selecting an entry centers the viewport on the item or child frame and temporarily highlights it. Candor updates the index automatically as content changes.
+**FR-07 — Element index.** The active canvas has an Element index drawer on the right edge below the minimap. Both drawers start closed and can open independently. The index lists immediate elements by type with counts. A direct sub-canvas can expand one level to show its immediate contents while the active canvas stays open. Text boxes use their titles as index labels. Long labels stay on one line and end in an ellipsis when needed. Unnamed drawings receive display labels such as Drawing 1 and Drawing 2 for each canvas. Selecting a main index entry centers and briefly highlights the item or child frame. Candor updates the index automatically as content changes.
 
-**FR-08 — Global index and search.** The dashboard shows the index status and counts of indexed canvases and items across all local workspaces. Users can find workspaces and nested canvases by name, text by its content, and images by their available labels. Results show the item type and workspace path. Selecting a canvas result opens it directly. Selecting an element result opens its containing canvas, brings the element into view, and temporarily highlights it. Indexing requires no manual tags or categories.
+**FR-08 — Global index and search.** The dashboard shows the index status and counts of indexed canvases and items across all local workspaces. Users can find workspaces and nested canvases by name, text boxes by title or body, and images by their available labels. Results show the item type and workspace path. Selecting a canvas result opens it directly. Selecting an element result opens its containing canvas, brings the element into view, and temporarily highlights it. Indexing requires no manual tags or categories.
 
 The global index also lists workspaces and their nested canvases as a tree. Users can expand a branch or expand all branches from the dashboard, then open any workspace or canvas directly. Notes, drawings, and other canvas elements appear in search results.
 
@@ -34,7 +36,7 @@ The global index also lists workspaces and their nested canvases as a tree. User
 
 **FR-11 — Autosave and edit history.** Candor automatically saves content, positions, nesting, and appearance. Users can close and reopen the workspace and recover their saved work. Undo and redo apply to canvas edits.
 
-**FR-12 — Import and export.** Users can export the workspace they are editing as a Candor JSON file. Import opens a separate copy with its canvas hierarchy, element positions, and appearance intact.
+**FR-12 — Import and export.** The Workspace files section of the dashboard lets users export a saved workspace as a Candor JSON file or import a file. Import opens a separate copy with its canvas hierarchy, element positions, and appearance intact.
 
 # Release scope decisions
 
@@ -63,3 +65,13 @@ Cloud sync and collaboration are future features. Semantic zoom and alternate vi
 6. Expand a workspace in the global index, expand all branches, and open a canvas three levels deep from the tree. Verify that its breadcrumbs show the correct path and that browsing the tree stays on the dashboard until a canvas link is selected.
 
 7. Rename a workspace with a nested canvas, reload the dashboard, and open the original workspace link. Verify that the table, global index, and editor show the new name and the nested canvas is still present.
+
+8. Open the right-edge minimap with elements in opposite offscreen corners. Check that both elements appear, the rectangle reflects the visible area, and selecting either element on the map centers it at the existing zoom. Pan, zoom, and resize the editor to verify that the outline follows the viewport.
+
+9. Open the minimap and Element index from their right-edge tabs. Verify both can stay open, the index counts update when an element is added, and entering a sub-canvas shows that canvas's own elements.
+
+10. Expand a sub-canvas in the Element index. Verify its immediate elements appear, the editor stays on the current canvas, and any deeper sub-canvas appears as a single entry. Verify unnamed drawings have numbered display labels within each canvas.
+
+11. Add a long title and body to a text box. Verify the index uses the title, truncates it within the drawer, and keeps its width as the body changes. Reload and verify both fields persist and both remain searchable from the dashboard.
+
+12. Open a nested canvas and use its breadcrumb to return to an ancestor. Use Workspaces to return to the dashboard and Candor to return home. From the dashboard, export and re-import a workspace through Workspace files.

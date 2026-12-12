@@ -1,0 +1,52 @@
+.minimap-surface {
+  display: block;
+  width: 100%;
+  height: clamp(90px, 18vh, 150px);
+  border: 1px solid #e6e4dc;
+  border-radius: 6px;
+  background: #f3f2ed;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.minimap-surface:focus-visible {
+  outline: 2px solid #526b58;
+  outline-offset: -3px;
+}
+
+.minimap-element {
+  fill: #c89982;
+  stroke: #a36e57;
+  stroke-width: 1.5px;
+  pointer-events: none;
+}
+
+.minimap-canvas {
+  fill: #aebda8;
+  stroke: #71896c;
+}
+
+.map-viewport {
+  fill: #678a7230;
+  stroke: #476b55;
+  stroke-width: 1.5px;
+  pointer-events: none;
+}
+
+.minimap-legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  color: #526359;
+  font-size: 10px;
+}
+
+.minimap-legend::before {
+  content: '';
+  width: 10px;
+  height: 7px;
+  border: 1px solid #476b55;
+  border-radius: 1px;
+  background: #678a7230;
+}

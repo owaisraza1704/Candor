@@ -13,6 +13,10 @@ export type CanvasRecord = {
 }
 export type Workspace = { canvases: CanvasRecord[]; elements: CanvasElement[] }
 
+export function getTextBoxTitle(element: CanvasElement): string {
+  return element.title?.trim() || 'Untitled text box'
+}
+
 export const createId = () => crypto.randomUUID()
 export const defaultCanvas = (): CanvasRecord => ({
   id: createId(), parentId: null, title: 'My Workspace', background: '#f4f3ef', pattern: 'dots',
@@ -36,6 +40,29 @@ export function worldToScreen(point: Point, camera: Camera): Point {
 
 export function screenToWorld(point: Point, camera: Camera): Point {
   return { x: (point.x - camera.x) / camera.zoom, y: (point.y - camera.y) / camera.zoom }
+}
+
+export function getMinimapLayout(elements: CanvasElement[], camera: Camera, viewport: { width: number; height: number }) {
+  const origin = screenToWorld({ x: 0, y: 0 }, camera)
+  const end = screenToWorld({ x: viewport.width, y: viewport.height }, camera)
+  const view = { ...origin, width: end.x - origin.x, height: end.y - origin.y }
+  let left = origin.x
+  let top = origin.y
+  let right = end.x
+  let bottom = end.y
+
+  for (const element of elements) {
+    left = Math.min(left, element.x)
+    top = Math.min(top, element.y)
+    right = Math.max(right, element.x + element.width)
+    bottom = Math.max(bottom, element.y + element.height)
+  }
+
+  const padding = Math.max(right - left, bottom - top) * 0.06
+  return {
+    view,
+    bounds: { x: left - padding, y: top - padding, width: right - left + 2 * padding, height: bottom - top + 2 * padding },
+  }
 }
 
 export function getCanvasPath(canvases: CanvasRecord[], canvasId: string): CanvasRecord[] {
