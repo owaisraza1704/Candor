@@ -295,6 +295,14 @@ Create one complete entry per meaningful task and cover all eight required stage
 - **Implementation** — Added toolbar options for brush, typography and note fill, made line and arrow placement a drag operation, and added separate canvas backdrops. Kept the existing text box storage format and made plain text searchable. Fixed a viewport shift reproduced when closing the Element index and protected canvas appearance from camera saves in an older editor tab.
 - **Verification** — The build, strict source type-check, and whitespace check exited `0`. Playwright checked desktop editing, the toolbar at 320 px, legacy imports, reloads, cross-tab backdrop persistence, and a JSON export and re-import.
 
+### CND-020 Build and Test — Refine canvas toolbar feedback
+
+- **Date and timezone** — 2026-12-12, Asia/Kolkata
+- **Initial prompt** — Add a background color picker, toggle tool options on repeated clicks, and show an eraser icon for Erase.
+- **Model and effort** — `gpt-6.2-sol` / `high`. [Stage record](evidence/stages/20-toolbar-options-and-eraser.md)
+- **Implementation** — Extended the existing color picker to canvas backgrounds. Draw, Text, Text Box, and Background keep their active tool when options are hidden. Erase shows a custom cursor over the canvas.
+- **Verification** — The build, type-check, and whitespace check exited `0`. Playwright verified option toggles, custom color persistence, mobile picker layout, erasing with the new cursor, and undo.
+
 ## Audit pack
 
 The [audit evidence pack](EVIDENCE_PACK.md) maps these narrative entries to Git history and verified agent metadata. It also records independent review findings and the latest command output. Use the audit pack for submission and retain this file as the development narrative.

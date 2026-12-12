@@ -12,3 +12,5 @@ This is a curated locator for the host-side JSONL records used in the pack. Raw 
 The independent review uses separate [CLI event evidence](workspace-changes-review-report.md). The Git file lists and commit IDs were read from the repository, then matched to a logged commit or a feature turn only where the output supports the relationship.
 
 S4 line 2212 contains the `turn_context` for [canvas tools and appearance](../stages/19-canvas-tools-and-appearance.md).
+
+S4 line 2533 contains the `turn_context` for [toolbar options and eraser feedback](../stages/20-toolbar-options-and-eraser.md).

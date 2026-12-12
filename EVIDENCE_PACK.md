@@ -44,6 +44,7 @@ Rows are in milestone order. Full commit IDs and relevant turns are in the recor
 | Build / Test | Separate text box titles and bodies, single-line index labels, and fixed drawer width | `gpt-6.2-sol` | `high` | `danger-full-access` | `01a22892-f24f-7830-a5af-f2d3e25cda9a` | `a1697e5` | [17 · Text box titles](evidence/stages/17-textbox-titles.md) |
 | Build / Test | Shared navigation header, labeled routes, responsive canvas breadcrumbs, and dashboard backups | `gpt-6.2-sol` | `high` | `danger-full-access` | `01a22892-f24f-7830-a5af-f2d3e25cda9a` | `a1697e5` | [18 · Product navigation](evidence/stages/18-product-navigation.md) |
 | Understand / Build / Test | Brush presets, plain text and styled text boxes, line and arrow tools, and canvas backgrounds | `gpt-6.2-sol` | `high` | `danger-full-access` | `01a22892-f24f-7830-a5af-f2d3e25cda9a` | `c38de12` | [19 · Canvas tools and appearance](evidence/stages/19-canvas-tools-and-appearance.md) |
+| Build / Test | Custom canvas background picker, collapsible tool options, and eraser cursor | `gpt-6.2-sol` | `high` | `danger-full-access` | `01a22892-f24f-7830-a5af-f2d3e25cda9a` | `43072d8` | [20 · Toolbar options and eraser](evidence/stages/20-toolbar-options-and-eraser.md) |
 
 ## 3. Agent Capability Use & Real Review Impact
 
@@ -81,3 +82,5 @@ See the [verification log](evidence/logs/verification-2026-12-08.md) for the lit
 The later build and targeted browser checks on 2026-12-12 are in the [interactive minimap stage](evidence/stages/14-interactive-minimap.md), [Element index drawer stage](evidence/stages/15-element-index-drawer.md), [Element index previews stage](evidence/stages/16-element-index-previews.md), [text box titles stage](evidence/stages/17-textbox-titles.md), and [product navigation stage](evidence/stages/18-product-navigation.md).
 
 The [canvas tools stage](evidence/stages/19-canvas-tools-and-appearance.md) records the build and browser verification after adding brush, typography, connector, and canvas background controls.
+
+The [toolbar options stage](evidence/stages/20-toolbar-options-and-eraser.md) records the build and browser checks for the custom background picker, option toggling, and eraser feedback.
