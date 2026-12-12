@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
-import { ArrowLeft, ArrowUpRight, ChevronRight, Eraser, Hand, Image as ImageIcon, Layers2, List, Minus, MousePointer2, PanelsTopLeft, Pencil, Plus, Redo2, SquarePen, Type, Undo2, X } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, ChevronRight, Eraser, Hand, Image as ImageIcon, Layers2, List, Minus, MousePointer2, PanelsTopLeft, Pencil, Plus, Redo2, SquarePen, Trash2, Type, Undo2, X } from 'lucide-react'
 import { getStroke } from 'perfect-freehand'
 import CanvasDrawer from './CanvasDrawer'
 import { BackgroundControls, brushes, ColorChoices, DrawControls, fontFamilies, TextControls } from './CanvasStyleControls'
@@ -145,6 +145,11 @@ export default function App({ rootId }: { rootId: string }) {
     setWorkspace((current) => ({ ...current, elements: update(current.elements), canvases: current.canvases.map((canvas) => canvas.id === activeId ? { ...canvas, modifiedAt: Date.now() } : canvas) }))
   }
 
+  const deleteElement = (id: string) => {
+    changeElements((all) => all.filter((element) => element.id !== id))
+    setSelectedId(null)
+  }
+
   const styleElement = (id: string, style: Partial<CanvasElement>) => {
     changeElements((all) => all.map((element) => element.id === id ? { ...element, ...style } : element))
   }
@@ -260,7 +265,7 @@ export default function App({ rootId }: { rootId: string }) {
       event.currentTarget.setPointerCapture(event.pointerId)
       return
     }
-    if (tool === 'eraser' && id) { changeElements((all) => all.filter((element) => element.id !== id)); setSelectedId(null); return }
+    if (tool === 'eraser' && id) { deleteElement(id); return }
     if ((tool === 'pan') && !id) {
       panRef.current = { start: { x: event.clientX, y: event.clientY }, camera }
       event.currentTarget.setPointerCapture(event.pointerId)
@@ -477,10 +482,9 @@ export default function App({ rootId }: { rootId: string }) {
     <div className="toolbar-wrap">
       {showStyleBar && <div id="canvas-tool-options" className="canvas-style-bar" role="group" aria-label="Canvas tool options">
         {controls}
-        {selected && <button type="button" className="tool-button" title="Delete selection" aria-label="Delete selection" onClick={() => {
-          changeElements((all) => all.filter((element) => element.id !== selected.id))
-          setSelectedId(null)
-        }}><Eraser size={15} aria-hidden="true" /></button>}
+        {selected && <button type="button" className="delete-selection" onClick={() => deleteElement(selected.id)}>
+          <Trash2 size={15} aria-hidden="true" />Delete
+        </button>}
       </div>}
       <div className="toolbar" role="group" aria-label="Canvas tools">
         <div className="tool-cluster">{renderTools(utilityTools, false)}</div>

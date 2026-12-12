@@ -42,6 +42,22 @@
   box-shadow: 0 8px 26px #302c231a;
 }
 
+.delete-selection {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 5px 9px;
+  border: 1px solid #ead2cb;
+  border-radius: 7px;
+  background: #faf0ed;
+  color: #873c31;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.delete-selection:hover { background: #f3e0db; }
+
 .style-segment, .style-typography, .style-color-choices, .style-fill {
   display: flex;
   align-items: center;
