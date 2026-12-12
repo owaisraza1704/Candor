@@ -4,6 +4,7 @@ import App from './App'
 import Dashboard from './Dashboard'
 import Landing from './Landing'
 import './styles.css'
+import './canvas-tools.css'
 import './landing.css'
 import './dashboard.css'
 

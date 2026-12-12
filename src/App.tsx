@@ -1,21 +1,34 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
-import { ArrowLeft, ArrowUpRight, ChevronRight, Circle, Eraser, Hand, Image as ImageIcon, Layers2, List, Minus, MousePointer2, Plus, Type, Undo2, Redo2, X } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, ChevronRight, Eraser, Hand, Image as ImageIcon, Layers2, List, Minus, MousePointer2, PanelsTopLeft, Pencil, Plus, Redo2, SquarePen, Type, Undo2, X } from 'lucide-react'
 import { getStroke } from 'perfect-freehand'
 import CanvasDrawer from './CanvasDrawer'
+import { BackgroundControls, brushes, ColorChoices, DrawControls, fontFamilies, TextControls } from './CanvasStyleControls'
 import Minimap from './Minimap'
 import ProductHeader from './ProductHeader'
-import { createId, defaultCanvas, getCanvasPath, getTextBoxTitle, recordCanvasVisit, screenToWorld, type Camera, type CanvasElement, type CanvasRecord, type Point, type Workspace } from './model'
+import { createId, defaultCanvas, getCanvasPath, getConnectorPoints, getTextBoxTitle, recordCanvasVisit, screenToWorld, type Brush, type Camera, type CanvasElement, type CanvasRecord, type Point, type TextStyle, type Workspace } from './model'
 import { loadWorkspace, saveWorkspace } from './storage'
 
-type Tool = 'select' | 'pan' | 'text' | 'draw' | 'image' | 'canvas' | 'line' | 'arrow' | 'eraser'
+const creationTools = [
+  ['draw', Pencil, 'Draw'], ['text', Type, 'Text'], ['text-box', SquarePen, 'Text Box'],
+  ['line', Minus, 'Line'], ['arrow', ArrowUpRight, 'Arrow'], ['canvas', Layers2, 'Canvas'],
+  ['background', PanelsTopLeft, 'Background'],
+] as const
+const utilityTools = [['select', MousePointer2, 'Select'], ['pan', Hand, 'Pan'], ['image', ImageIcon, 'Image'], ['eraser', Eraser, 'Erase']] as const
+type Tool = (typeof creationTools | typeof utilityTools)[number][0]
 type Edit = { canvases: CanvasRecord[]; elements: CanvasElement[] }
 type TextBoxField = 'title' | 'text'
-const palette = ['#30342b', '#aa6044', '#537768', '#7286a0', '#c3a04f']
+type DrawingTool = 'draw' | 'line' | 'arrow'
+const defaultTextStyle: TextStyle = { color: '#34372e', fontSize: 18, fontFamily: 'sans' }
+const defaultDrawColor = '#547768'
+const connectorColor = '#a35e45'
 
 export default function App({ rootId }: { rootId: string }) {
   const [workspace, setWorkspace] = useState<Workspace>({ canvases: [], elements: [] })
   const [activeId, setActiveId] = useState('')
   const [tool, setTool] = useState<Tool>('select')
+  const [drawStyle, setDrawStyle] = useState<{ brush: Brush; color: string }>({ brush: 'pen', color: defaultDrawColor })
+  const [textStyle, setTextStyle] = useState({ ...defaultTextStyle, fontSize: 24 })
+  const [boxStyle, setBoxStyle] = useState({ ...defaultTextStyle, background: '#ffffff' })
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [highlightedId, setHighlightedId] = useState<string | null>(null)
   const [zoom, setZoom] = useState(1)
@@ -32,8 +45,8 @@ export default function App({ rootId }: { rootId: string }) {
   const viewportRef = useRef<HTMLDivElement>(null)
   const dragRef = useRef<{ id: string; start: Point; origin: Point } | null>(null)
   const panRef = useRef<{ start: Point; camera: Camera } | null>(null)
-  const strokeRef = useRef<Point[] | null>(null)
-  const [liveStroke, setLiveStroke] = useState<Point[] | null>(null)
+  const drawing = useRef<{ tool: DrawingTool; points: Point[] } | null>(null)
+  const [liveDrawing, setLiveDrawing] = useState<typeof drawing.current>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -127,6 +140,10 @@ export default function App({ rootId }: { rootId: string }) {
     setWorkspace((current) => ({ ...current, elements: update(current.elements), canvases: current.canvases.map((canvas) => canvas.id === activeId ? { ...canvas, modifiedAt: Date.now() } : canvas) }))
   }
 
+  const styleElement = (id: string, style: Partial<CanvasElement>) => {
+    changeElements((all) => all.map((element) => element.id === id ? { ...element, ...style } : element))
+  }
+
   const updateCanvas = (id: string, update: (canvas: CanvasRecord) => CanvasRecord) => {
     setWorkspace((current) => ({ ...current, canvases: current.canvases.map((canvas) => canvas.id === id ? update(canvas) : canvas) }))
   }
@@ -154,8 +171,12 @@ export default function App({ rootId }: { rootId: string }) {
     return screenToWorld({ x: event.clientX - rect.left, y: event.clientY - rect.top }, camera)
   }
 
-  const addText = (point: Point) => {
-    const element: CanvasElement = { id: createId(), canvasId: activeId, type: 'text', x: point.x, y: point.y, width: 260, height: 120, title: '', text: '', color: '#34372e', zIndex: Date.now() }
+  const addText = (point: Point, isBox: boolean) => {
+    const element: CanvasElement = {
+      id: createId(), canvasId: activeId, type: isBox ? 'text' : 'plain-text', x: point.x, y: point.y,
+      width: isBox ? 260 : 320, height: isBox ? 120 : 58, text: '', zIndex: Date.now(),
+      ...(isBox ? { title: '', ...boxStyle } : textStyle),
+    }
     changeElements((all) => [...all, element])
     setSelectedId(element.id)
     setTool('select')
@@ -211,21 +232,26 @@ export default function App({ rootId }: { rootId: string }) {
   }, [activeId, revealElement])
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0) return
+    if (event.button !== 0 || !event.isPrimary || (event.target as Element).closest('button')) return
     const point = worldAt(event)
     const target = (event.target as HTMLElement).closest<HTMLElement>('[data-element-id]')
     const id = target?.dataset.elementId
-    if (tool === 'text') {
+    if (tool === 'text' || tool === 'text-box') {
       if (!id) {
         event.preventDefault()
-        addText(point)
+        addText(point, tool === 'text-box')
       }
       return
     }
     if (tool === 'canvas') { if (!id) addChild(point); return }
-    if (tool === 'draw') {
-      strokeRef.current = [point]
-      setLiveStroke([point])
+    if (tool === 'draw' || tool === 'line' || tool === 'arrow') {
+      drawing.current = { tool, points: [point] }
+      setLiveDrawing(drawing.current)
+      event.currentTarget.setPointerCapture(event.pointerId)
+      return
+    }
+    if (tool === 'background') {
+      panRef.current = { start: { x: event.clientX, y: event.clientY }, camera }
       event.currentTarget.setPointerCapture(event.pointerId)
       return
     }
@@ -254,27 +280,39 @@ export default function App({ rootId }: { rootId: string }) {
       const drag = dragRef.current
       const point = worldAt(event)
       setWorkspace((current) => ({ ...current, elements: current.elements.map((element) => element.id === drag.id ? { ...element, x: drag.origin.x + point.x - drag.start.x, y: drag.origin.y + point.y - drag.start.y } : element) }))
-    } else if (strokeRef.current) {
-      const next = [...strokeRef.current, worldAt(event)]
-      strokeRef.current = next
-      setLiveStroke(next)
+    } else if (drawing.current) {
+      const { tool, points } = drawing.current
+      const point = worldAt(event)
+      drawing.current = { tool, points: tool === 'draw' ? [...points, point] : [points[0], point] }
+      setLiveDrawing(drawing.current)
     }
   }
 
-  const onPointerUp = () => {
+  const finishPointer = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!event.isPrimary) return
     if (dragRef.current) {
       setWorkspace((current) => ({ ...current, canvases: current.canvases.map((canvas) => canvas.id === activeId ? { ...canvas, modifiedAt: Date.now() } : canvas) }))
     }
-    if (strokeRef.current?.length) {
-      const points = strokeRef.current
-      const xs = points.map((point) => point.x), ys = points.map((point) => point.y)
-      const minX = Math.min(...xs), minY = Math.min(...ys)
-      changeElements((all) => [...all, { id: createId(), canvasId: activeId, type: 'stroke', x: minX, y: minY, width: Math.max(...xs) - minX || 1, height: Math.max(...ys) - minY || 1, points: points.map((point) => ({ x: point.x - minX, y: point.y - minY })), color: '#547768', zIndex: Date.now() }])
+    if (drawing.current && event.type !== 'pointercancel') {
+      const { tool, points } = drawing.current
+      const isStroke = tool === 'draw'
+      const end = worldAt(event)
+      const finalPoints = isStroke ? points : [points[0], end]
+      if (isStroke || Math.hypot(end.x - points[0].x, end.y - points[0].y) * camera.zoom >= 2) {
+        const xs = finalPoints.map((point) => point.x), ys = finalPoints.map((point) => point.y)
+        const minX = Math.min(...xs), minY = Math.min(...ys)
+        changeElements((all) => [...all, {
+          id: createId(), canvasId: activeId, type: isStroke ? 'stroke' : tool, x: minX, y: minY,
+          width: Math.max(...xs) - minX || 1, height: Math.max(...ys) - minY || 1,
+          points: finalPoints.map((point) => ({ x: point.x - minX, y: point.y - minY })), zIndex: Date.now(),
+          ...(isStroke ? drawStyle : { color: connectorColor }),
+        }])
+      }
     }
     dragRef.current = null
     panRef.current = null
-    strokeRef.current = null
-    setLiveStroke(null)
+    drawing.current = null
+    setLiveDrawing(null)
   }
 
   const onWheel = (event: WheelEvent) => {
@@ -345,6 +383,50 @@ export default function App({ rootId }: { rootId: string }) {
   if (openError) return <main className="loading"><div><p>{openError}</p><a href="/app">Back to workspaces</a></div></main>
   if (!activeCanvas) return <main className="loading">Opening Candor…</main>
 
+  let controls
+  if (tool === 'background') {
+    controls = <BackgroundControls background={activeCanvas.background} pattern={activeCanvas.pattern} onChange={(change) => {
+      remember()
+      updateCanvas(activeId, (canvas) => ({ ...canvas, ...change, modifiedAt: Date.now() }))
+    }} />
+  } else if (tool === 'draw') {
+    controls = <DrawControls {...drawStyle} onChange={(change) => setDrawStyle((style) => ({ ...style, ...change }))} />
+  } else if (tool === 'text' || tool === 'text-box') {
+    controls = tool === 'text-box'
+      ? <TextControls style={boxStyle} background={boxStyle.background} onChange={(change) => setBoxStyle((style) => ({ ...style, ...change }))} />
+      : <TextControls style={textStyle} onChange={(change) => setTextStyle((style) => ({ ...style, ...change }))} />
+  } else if (selected?.type === 'text' || selected?.type === 'plain-text') {
+    controls = <TextControls style={{
+      color: selected.color ?? defaultTextStyle.color,
+      fontSize: selected.fontSize ?? defaultTextStyle.fontSize,
+      fontFamily: selected.fontFamily ?? defaultTextStyle.fontFamily,
+    }} background={selected.type === 'text' ? selected.background ?? 'transparent' : undefined} onChange={(change) => styleElement(selected.id, change)} />
+  } else if (selected?.type === 'stroke') {
+    controls = <DrawControls brush={selected.brush ?? 'pen'} color={selected.color ?? defaultDrawColor} onChange={(change) => styleElement(selected.id, change)} />
+  } else if (selected?.type === 'line' || selected?.type === 'arrow') {
+    controls = <ColorChoices label="Line color" value={selected.color ?? connectorColor} onChange={(color) => styleElement(selected.id, { color })} />
+  } else if (selected?.type === 'canvas') {
+    controls = <input className="canvas-name-input" aria-label="Sub-canvas name" value={selected.title ?? ''} onChange={(event) => {
+      const title = event.target.value
+      setWorkspace((current) => ({
+        ...current,
+        elements: current.elements.map((element) => element.id === selected.id ? { ...element, title } : element),
+        canvases: current.canvases.map((canvas) => canvas.id === selected.childCanvasId ? { ...canvas, title, modifiedAt: Date.now() } : canvas),
+      }))
+    }} />
+  }
+
+  const renderTools = (tools: readonly (typeof utilityTools[number] | typeof creationTools[number])[], showLabels: boolean) => tools.map(([key, Icon, label]) => (
+    <button type="button" className={`tool-button${showLabels ? ' tool-labeled' : ''}${tool === key ? ' active' : ''}`} key={key}
+      title={label} aria-label={label} aria-pressed={tool === key} onClick={() => {
+        setSelectedId(null)
+        setTool(key)
+        if (key === 'image') document.getElementById('image-picker')?.click()
+      }}>
+      <Icon size={17} aria-hidden="true" />{showLabels && <span>{label}</span>}
+    </button>
+  ))
+
   return <main className="app-shell">
     <ProductHeader editor={{
       path,
@@ -353,20 +435,26 @@ export default function App({ rootId }: { rootId: string }) {
       saveState: saveFailed ? 'failed' : saving ? 'saving' : 'saved',
     }} />
     <section className="workspace">
-      <div className={`canvas-area ${activeCanvas.pattern === 'dots' ? 'pattern-dots' : activeCanvas.pattern === 'grid' ? 'pattern-grid' : ''}`} style={{ backgroundColor: activeCanvas.background }} ref={viewportRef} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
+      <div className={`canvas-area pattern-${activeCanvas.pattern}`} data-tool={tool} style={{ backgroundColor: activeCanvas.background }} ref={viewportRef} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={finishPointer} onPointerCancel={finishPointer}>
         <div className="world" style={{ transform: `translate(${camera.x}px, ${camera.y}px) scale(${camera.zoom})` }}>
           {elements.map((element) => (
             <CanvasItem
               key={element.id}
               element={element}
               child={workspace.canvases.find((canvas) => canvas.id === element.childCanvasId)}
-              selected={selectedId === element.id || highlightedId === element.id}
+              selected={selectedId === element.id}
+              highlighted={highlightedId === element.id}
+              editable={tool === 'select'}
               onSelect={() => setSelectedId(element.id)}
               onTextBoxChange={(field, value) => updateTextBox(element.id, field, value)}
               onEnter={() => element.childCanvasId && enterCanvas(element.childCanvasId)}
             />
           ))}
-          {liveStroke && <svg className="live-drawing" style={{ width: 1, height: 1 }}><path d={strokePath(liveStroke)} /></svg>}
+          {liveDrawing && <svg className="live-drawing" width="1" height="1" aria-hidden="true">
+            {liveDrawing.tool === 'draw'
+              ? <path d={outlinePath(liveDrawing.points, drawStyle.brush)} fill={drawStyle.color} />
+              : <Connector start={liveDrawing.points[0]} end={liveDrawing.points[1] ?? liveDrawing.points[0]} color={connectorColor} markerId={liveDrawing.tool === 'arrow' ? 'arrowhead-preview' : undefined} />}
+          </svg>}
         </div>
         <div className="bottom-left"><button className="back-pill" disabled={!activeCanvas.parentId} onClick={exitCanvas}><ArrowLeft size={15} /> Parent</button><span className="canvas-meta">{elements.length} {elements.length === 1 ? 'item' : 'items'}</span></div>
         <div className="zoom-controls"><button className="icon-button" onClick={() => setCamera((value) => ({ ...value, zoom: Math.max(0.2, value.zoom / 1.15) }))}><Minus size={15} /></button><span>{Math.round(zoom * 100)}%</span><button className="icon-button" onClick={() => setCamera((value) => ({ ...value, zoom: Math.min(4, value.zoom * 1.15) }))}><Plus size={15} /></button></div>
@@ -376,54 +464,77 @@ export default function App({ rootId }: { rootId: string }) {
         <ElementIndex elements={elements} workspaceElements={workspace.elements} onPick={revealElement} />
       </aside>
     </section>
-    <div className="toolbar-wrap"><div className="toolbar">{([['select', MousePointer2, 'Select'], ['pan', Hand, 'Pan'], ['canvas', Layers2, 'Canvas'], ['text', Type, 'Text'], ['draw', Circle, 'Draw'], ['image', ImageIcon, 'Image'], ['line', Minus, 'Line'], ['arrow', ArrowUpRight, 'Arrow'], ['eraser', Eraser, 'Erase']] as const).map(([key, Icon, label]) => <button className={`tool-button ${tool === key ? 'active' : ''}`} key={key} title={label} aria-label={label} onClick={() => { setTool(key); if (key === 'image') document.getElementById('image-picker')?.click() }}><Icon size={17} /></button>)}<span className="tool-divider" /><button className="tool-button" title="Undo" onClick={undo} disabled={!history.length}><Undo2 size={17} /></button><button className="tool-button" title="Redo" onClick={redo} disabled={!future.length}><Redo2 size={17} /></button><input id="image-picker" type="file" accept="image/*" hidden onChange={(event) => { const file = event.target.files?.[0]; if (file) void addImage(file, screenToWorld({ x: 180, y: 150 }, camera)); event.currentTarget.value = '' }} /></div><span className="toolbar-hint">{tool === 'select' ? 'Arrange your thoughts' : `${tool[0].toUpperCase()}${tool.slice(1)} tool`}</span></div>
-    {selected && (
-      <div className="format-popover">
-        <div className="panel-heading">
-          <span>{selected.type === 'canvas' ? 'Canvas' : selected.type === 'text' ? 'Text' : 'Style'}</span>
-          <button className="icon-button small" onClick={() => {
-            changeElements((all) => all.filter((element) => element.id !== selected.id))
-            setSelectedId(null)
-          }}><Eraser size={14} /></button>
+    <div className="toolbar-wrap">
+      {(controls || selected) && <div className="canvas-style-bar" role="group" aria-label="Canvas tool options">
+        {controls}
+        {selected && <button type="button" className="tool-button" title="Delete selection" aria-label="Delete selection" onClick={() => {
+          changeElements((all) => all.filter((element) => element.id !== selected.id))
+          setSelectedId(null)
+        }}><Eraser size={15} aria-hidden="true" /></button>}
+      </div>}
+      <div className="toolbar" role="group" aria-label="Canvas tools">
+        <div className="tool-cluster">{renderTools(utilityTools, false)}</div>
+        <span className="tool-divider" aria-hidden="true" />
+        <div className="tool-cluster tool-creation">{renderTools(creationTools, true)}</div>
+        <span className="tool-divider" aria-hidden="true" />
+        <div className="tool-cluster">
+          <button className="tool-button" title="Undo" aria-label="Undo" onClick={undo} disabled={!history.length}><Undo2 size={17} /></button>
+          <button className="tool-button" title="Redo" aria-label="Redo" onClick={redo} disabled={!future.length}><Redo2 size={17} /></button>
         </div>
-        {selected.type === 'canvas' ? (
-          <input className="title-input" value={selected.title ?? ''} onChange={(event) => {
-            const title = event.target.value
-            setWorkspace((current) => ({
-              ...current,
-              elements: current.elements.map((element) => element.id === selected.id ? { ...element, title } : element),
-              canvases: current.canvases.map((canvas) => canvas.id === selected.childCanvasId ? { ...canvas, title, modifiedAt: Date.now() } : canvas),
-            }))
-          }} />
-        ) : (
-          <div className="swatches">
-            {palette.map((color) => <button key={color} style={{ backgroundColor: color }} onClick={() => changeElements((all) => all.map((element) => element.id === selected.id ? { ...element, color } : element))} />)}
-          </div>
-        )}
+        <input id="image-picker" type="file" accept="image/*" hidden onChange={(event) => {
+          const file = event.target.files?.[0]
+          if (file) void addImage(file, screenToWorld({ x: 180, y: 150 }, camera))
+          event.currentTarget.value = ''
+        }} />
       </div>
-    )}
+    </div>
     {notice && <div className="toast"><span>{notice}</span><button onClick={() => setNotice('')}><X size={14} /></button></div>}
   </main>
 }
 
 function pointInside(point: Point, item: CanvasElement) { return point.x >= item.x && point.x <= item.x + item.width && point.y >= item.y && point.y <= item.y + item.height }
-function strokePath(points: Point[]) { if (!points.length) return ''; return `M ${points.map((point) => `${point.x} ${point.y}`).join(' L ')}` }
-function outlinePath(points: Point[]) {
-  const outline = getStroke(points, { size: 3, thinning: 0.45, smoothing: 0.6, streamline: 0.45 })
+function outlinePath(points: Point[], brush: Brush = 'pen') {
+  const outline = getStroke(points, { size: (brushes[brush] ?? brushes.pen).size, thinning: 0.45, smoothing: 0.6, streamline: 0.45 })
   return outline.length ? `M ${outline.map((point) => `${point[0]} ${point[1]}`).join(' L ')} Z` : ''
 }
 
-function CanvasItem({ element, child, selected, onSelect, onTextBoxChange, onEnter }: {
+function Connector({ start, end, color, markerId }: { start: Point; end: Point; color: string; markerId?: string }) {
+  const coordinates = { x1: start.x, y1: start.y, x2: end.x, y2: end.y }
+  return <>
+    <line className="connector-hit-area" {...coordinates} stroke="transparent" strokeWidth="12" />
+    <line {...coordinates} stroke={color} strokeWidth="2" markerEnd={markerId ? `url(#${markerId})` : undefined} />
+    {markerId && <defs><marker id={markerId} markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1 L9 5 L1 9" fill="none" stroke={color} strokeWidth="1.5" />
+    </marker></defs>}
+  </>
+}
+
+function CanvasItem({ element, child, selected, highlighted, editable, onSelect, onTextBoxChange, onEnter }: {
   element: CanvasElement
   child?: CanvasRecord
   selected: boolean
+  highlighted: boolean
+  editable: boolean
   onSelect: () => void
   onTextBoxChange: (field: TextBoxField, value: string) => void
   onEnter: () => void
 }) {
   const style = { left: element.x, top: element.y, width: element.width, height: element.height, zIndex: element.zIndex, color: element.color } as const
+  const selection = selected || highlighted ? 'selected' : ''
+  const textAppearance = { ...style, fontSize: element.fontSize ?? defaultTextStyle.fontSize, fontFamily: fontFamilies[element.fontFamily ?? 'sans']?.css }
+  const selectText = (event: React.PointerEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    if (!editable) return
+    event.stopPropagation()
+    onSelect()
+  }
+  if (element.type === 'plain-text') return (
+    <div data-element-id={element.id} className={`canvas-item plain-text-card ${selection}`} style={textAppearance}>
+      <input type="text" aria-label="Canvas text" value={element.text ?? ''} placeholder="Text" autoFocus={selected} readOnly={!editable}
+        onChange={(event) => onTextBoxChange('text', event.target.value)} onPointerDown={selectText} />
+    </div>
+  )
   if (element.type === 'text') return (
-    <div data-element-id={element.id} className={`canvas-item text-card ${selected ? 'selected' : ''}`} style={style} onClick={(event) => {
+    <div data-element-id={element.id} className={`canvas-item text-card ${selection}`} style={{ ...textAppearance, backgroundColor: element.background }} onClick={(event) => {
       if (event.target === event.currentTarget) onSelect()
     }}>
       <input
@@ -432,33 +543,41 @@ function CanvasItem({ element, child, selected, onSelect, onTextBoxChange, onEnt
         placeholder="Title"
         value={element.title ?? ''}
         autoFocus={selected}
+        readOnly={!editable}
         onChange={(event) => onTextBoxChange('title', event.target.value)}
-        onPointerDown={(event) => event.stopPropagation()}
+        onPointerDown={selectText}
       />
       <textarea
         aria-label="Text box content"
         value={element.text ?? ''}
         placeholder="A thought, a question, a beginning…"
+        readOnly={!editable}
         onChange={(event) => onTextBoxChange('text', event.target.value)}
-        onPointerDown={(event) => event.stopPropagation()}
+        onPointerDown={selectText}
       />
     </div>
   )
-  if (element.type === 'image') return <div data-element-id={element.id} className={`canvas-item image-card ${selected ? 'selected' : ''}`} style={style} onClick={onSelect}><img src={element.imageUrl} alt={element.title ?? ''} draggable="false" /><span>{element.title}</span></div>
-  if (element.type === 'canvas') return <div data-element-id={element.id} className={`canvas-item child-card ${selected ? 'selected' : ''}`} style={style} onClick={onSelect} onDoubleClick={onEnter}><div className="child-preview" style={{ backgroundColor: child?.background ?? '#f4f3ef' }}><div className="preview-dots" />{child && <span className="preview-name">{child.title}</span>}<span className="preview-enter"><ArrowUpRight size={15} /></span></div><div className="child-caption"><span>{element.title || child?.title || 'Untitled canvas'}</span><ChevronRight size={14} /></div></div>
-  if (element.type === 'stroke') return <svg data-element-id={element.id} className={`canvas-item vector-item ${selected ? 'selected' : ''}`} style={style} viewBox={`0 0 ${Math.max(1, element.width)} ${Math.max(1, element.height)}`} onClick={onSelect}><path d={outlinePath(element.points ?? [])} fill={element.color ?? '#547768'} /></svg>
-  return <svg data-element-id={element.id} className={`canvas-item vector-item ${selected ? 'selected' : ''}`} style={style} viewBox={`0 0 ${element.width} ${element.height}`} onClick={onSelect}><line x1="0" y1="0" x2={element.width} y2={element.height} stroke={element.color ?? '#a35e45'} strokeWidth="2" markerEnd={element.type === 'arrow' ? 'url(#arrowhead)' : undefined} /><defs><marker id="arrowhead" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8" fill="none" stroke="#a35e45" strokeWidth="1.5" /></marker></defs></svg>
+  if (element.type === 'image') return <div data-element-id={element.id} className={`canvas-item image-card ${selection}`} style={style} onClick={onSelect}><img src={element.imageUrl} alt={element.title ?? ''} draggable="false" /><span>{element.title}</span></div>
+  if (element.type === 'canvas') return <div data-element-id={element.id} className={`canvas-item child-card ${selection}`} style={style} onClick={onSelect} onDoubleClick={onEnter}><div className={`child-preview pattern-${child?.pattern ?? 'dots'}`} style={{ backgroundColor: child?.background ?? '#f4f3ef' }}>{child && <span className="preview-name">{child.title}</span>}<span className="preview-enter"><ArrowUpRight size={15} /></span></div><div className="child-caption"><span>{element.title || child?.title || 'Untitled canvas'}</span><ChevronRight size={14} /></div></div>
+  const vectorClass = `canvas-item vector-item ${selection}`
+  const viewBox = `0 0 ${Math.max(1, element.width)} ${Math.max(1, element.height)}`
+  if (element.type === 'stroke') return <svg data-element-id={element.id} className={vectorClass} style={style} viewBox={viewBox} onClick={onSelect}><path className="brush-shape" d={outlinePath(element.points ?? [], element.brush)} fill={element.color ?? defaultDrawColor} /></svg>
+  const [start, end] = getConnectorPoints(element)
+  return <svg data-element-id={element.id} className={vectorClass} style={style} viewBox={viewBox} onClick={onSelect}>
+    <Connector start={start} end={end} color={element.color ?? connectorColor} markerId={element.type === 'arrow' ? `arrowhead-${element.id}` : undefined} />
+  </svg>
 }
 
 const indexGroups: { title: string; kinds: CanvasElement['type'][] }[] = [
   { title: 'Sub-canvases', kinds: ['canvas'] },
   { title: 'Text boxes', kinds: ['text'] },
+  { title: 'Text', kinds: ['plain-text'] },
   { title: 'Images', kinds: ['image'] },
   { title: 'Drawings & lines', kinds: ['stroke', 'line', 'arrow'] },
 ]
 
 const elementKindLabels = {
-  canvas: 'Sub-canvas', text: 'Text box', image: 'Image', stroke: 'Drawing', line: 'Line', arrow: 'Arrow',
+  canvas: 'Sub-canvas', text: 'Text box', 'plain-text': 'Text', image: 'Image', stroke: 'Drawing', line: 'Line', arrow: 'Arrow',
 }
 
 function labelIndexEntries(elements: CanvasElement[]) {
@@ -473,7 +592,7 @@ function labelIndexEntries(elements: CanvasElement[]) {
       counts[type] += 1
       fallback = `${kind} ${counts[type]}`
     } else {
-      fallback = type === 'canvas' ? 'Untitled canvas' : 'Untitled image'
+      fallback = { canvas: 'Untitled canvas', image: 'Untitled image', 'plain-text': 'Empty text' }[type]
     }
     return { element, kind, label: element.title?.trim() || element.text?.trim() || fallback }
   })

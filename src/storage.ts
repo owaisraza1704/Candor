@@ -91,26 +91,30 @@ export async function saveWorkspace(workspace: Workspace, previous?: Workspace) 
   const oldElements = new Map(previous?.elements.map((element) => [element.id, element]))
   const changedCanvases = workspace.canvases.filter((canvas) => canvas !== oldCanvases.get(canvas.id))
   const changedElements = workspace.elements.filter((element) => element !== oldElements.get(element.id))
-  for (const canvas of workspace.canvases) oldCanvases.delete(canvas.id)
+  const nextCanvasIds = new Set(workspace.canvases.map((canvas) => canvas.id))
+  const removedCanvasIds = [...oldCanvases.keys()].filter((id) => !nextCanvasIds.has(id))
   for (const element of workspace.elements) oldElements.delete(element.id)
 
-  const rootIndex = previous ? changedCanvases.findIndex((canvas) => canvas.parentId === null) : -1
   await database.transaction('rw', database.canvases, database.elements, async () => {
-    // An editor left open in another tab may still have the workspace's former title.
-    if (rootIndex >= 0) {
-      const root = changedCanvases[rootIndex]
-      const storedRoot = await database.canvases.get(root.id)
-      if (storedRoot) {
-        changedCanvases[rootIndex] = {
-          ...root,
-          title: storedRoot.title,
-          modifiedAt: Math.max(root.modifiedAt, storedRoot.modifiedAt),
+    if (changedCanvases.length) {
+      const storedCanvases = previous ? await database.canvases.bulkGet(changedCanvases.map((canvas) => canvas.id)) : []
+      await database.canvases.bulkPut(changedCanvases.map((canvas, index) => {
+        const before = oldCanvases.get(canvas.id)
+        const stored = storedCanvases[index]
+        if (!before || !stored) return canvas
+
+        // Camera and visit updates must preserve settings saved by another tab.
+        return {
+          ...canvas,
+          title: canvas.parentId === null ? stored.title : canvas.title,
+          background: canvas.background === before.background ? stored.background : canvas.background,
+          pattern: canvas.pattern === before.pattern ? stored.pattern : canvas.pattern,
+          modifiedAt: Math.max(canvas.modifiedAt, stored.modifiedAt),
         }
-      }
+      }))
     }
-    if (changedCanvases.length) await database.canvases.bulkPut(changedCanvases)
     if (changedElements.length) await database.elements.bulkPut(changedElements)
-    if (oldCanvases.size) await database.canvases.bulkDelete([...oldCanvases.keys()])
+    if (removedCanvasIds.length) await database.canvases.bulkDelete(removedCanvasIds)
     if (oldElements.size) await database.elements.bulkDelete([...oldElements.keys()])
   })
 }

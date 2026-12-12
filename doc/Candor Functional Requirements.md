@@ -6,11 +6,11 @@ Candor is a personal knowledge app where users organize freeform canvases into m
 
 **FR-02 — Child canvas previews.** A child canvas appears as a frame in its parent and shows a preview of its contents. Editing the child updates the preview shown in the parent. Users can move the frame without changing the layout inside the child.
 
-**FR-03 — Editing tools.** A floating toolbar provides select, pan, new canvas, text, freehand, image, line, curve, arrow, shapes, and eraser tools. Users can place, select, move, edit, and remove elements and connect items with lines or arrows. Selection reveals the applicable formatting controls. The canvas keeps the arrangement the user creates.
+**FR-03 — Editing tools.** The toolbar offers Draw, Text, Text Box, Line, Arrow, and Canvas. Draw provides fine, pen, and marker widths, preset colors, and a color picker. Text places a plain label. Text Box places a note with a separate title, scrollable multiline body, and configurable fill. Both text tools offer color, size, and font presets before placement and when selected. Line and Arrow connect two points by dragging. Canvas creates a sub-canvas. Select, Pan, Image, Erase, Undo, and Redo remain available for editing and navigation.
 
-Each text box stores a title and a multiline body. The body scrolls within the box as needed. Existing body text is preserved, and a box without a title is labeled Untitled text box in the index.
+Existing text boxes retain their titles and body text. A box without a title is labeled Untitled text box in the index. Plain text uses its content as the index label and can be found through global search.
 
-**FR-04 — Canvas appearance.** Users can customize each canvas independently with a background color, plain, dotted, grid, or ruled backgrounds, and a wallpaper. Users can adjust applicable element appearance, including text color, typography, borders, opacity, line thickness, curvature, and arrowheads.
+**FR-04 — Canvas appearance.** The Background tool sets a canvas's color from standard light presets and switches between dotted, plain, and grid patterns. Background settings are saved independently for each canvas. A new child starts with its parent's backdrop and can be styled separately. Ruled backgrounds and wallpapers remain possible later additions.
 
 # Navigation
 
@@ -75,3 +75,5 @@ Cloud sync and collaboration are future features. Semantic zoom and alternate vi
 11. Add a long title and body to a text box. Verify the index uses the title, truncates it within the drawer, and keeps its width as the body changes. Reload and verify both fields persist and both remain searchable from the dashboard.
 
 12. Open a nested canvas and use its breadcrumb to return to an ancestor. Use Workspaces to return to the dashboard and Candor to return home. From the dashboard, export and re-import a workspace through Workspace files.
+
+13. Draw with different brush widths and colors, drag a line and an arrow, and place a plain text label and a filled text box. Change the font, size, and color of both text items. Set different colors and patterns on the root and a child canvas. Reload to verify the content and styles persist, and find both text types with global search.

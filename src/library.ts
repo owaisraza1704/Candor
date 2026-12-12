@@ -11,7 +11,7 @@ type IndexEntry = {
 
 export type CanvasIndexEntry = IndexEntry & { visits: number; children: CanvasIndexEntry[] }
 
-const itemLabels = { text: 'Note', image: 'Image', stroke: 'Drawing', line: 'Line', arrow: 'Arrow' }
+const itemLabels = { text: 'Text box', 'plain-text': 'Text', image: 'Image', stroke: 'Drawing', line: 'Line', arrow: 'Arrow' }
 
 function indexCanvas(canvas: CanvasRecord, rootId: string, path: string): CanvasIndexEntry {
   return {

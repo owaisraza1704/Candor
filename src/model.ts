@@ -1,10 +1,13 @@
 export type Point = { x: number; y: number }
 export type Camera = { x: number; y: number; zoom: number }
-export type ElementKind = 'text' | 'image' | 'canvas' | 'stroke' | 'line' | 'arrow'
+export type ElementKind = 'text' | 'plain-text' | 'image' | 'canvas' | 'stroke' | 'line' | 'arrow'
+export type Brush = 'fine' | 'pen' | 'marker'
+export type TextFont = 'sans' | 'serif' | 'mono'
+export type TextStyle = { color: string; fontSize: number; fontFamily: TextFont }
 export type CanvasElement = {
   id: string; canvasId: string; type: ElementKind; x: number; y: number; width: number; height: number
   text?: string; title?: string; childCanvasId?: string; imageUrl?: string; points?: Point[]
-  color?: string; background?: string; zIndex: number
+  color?: string; background?: string; brush?: Brush; fontSize?: number; fontFamily?: TextFont; zIndex: number
 }
 export type CanvasRecord = {
   id: string; parentId: string | null; title: string; background: string; pattern: string
@@ -15,6 +18,10 @@ export type Workspace = { canvases: CanvasRecord[]; elements: CanvasElement[] }
 
 export function getTextBoxTitle(element: CanvasElement): string {
   return element.title?.trim() || 'Untitled text box'
+}
+
+export function getConnectorPoints(element: CanvasElement): [Point, Point] {
+  return [element.points?.[0] ?? { x: 0, y: 0 }, element.points?.[1] ?? { x: element.width, y: element.height }]
 }
 
 export const createId = () => crypto.randomUUID()
