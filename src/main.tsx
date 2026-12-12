@@ -5,6 +5,7 @@ import Dashboard from './Dashboard'
 import Landing from './Landing'
 import './styles.css'
 import './canvas-tools.css'
+import './site-theme.css'
 import './landing.css'
 import './dashboard.css'
 

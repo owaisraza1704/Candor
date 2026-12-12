@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { liveQuery } from 'dexie'
-import { ArrowRight, ArrowUpRight, Check, ChevronRight, Layers2, Pencil, Plus, Search, Square } from 'lucide-react'
-import ProductHeader from './ProductHeader'
+import { Activity, Archive, ArrowRight, ArrowUpRight, Check, ChevronRight, FolderOpen, Layers2, LayoutDashboard, LockKeyhole, Pencil, Plus, Search, Square, StickyNote } from 'lucide-react'
 import WorkspaceFiles from './WorkspaceFiles'
 import { buildLibraryIndex, type CanvasIndexEntry } from './library'
 import { workspaceUrl, type CanvasRecord, type Workspace } from './model'
@@ -19,6 +18,7 @@ export default function Dashboard() {
   const [editingWorkspace, setEditingWorkspace] = useState<CanvasRecord | null>(null)
   const [query, setQuery] = useState('')
   const [activity, setActivity] = useState<'workspaces' | 'canvases'>('workspaces')
+  const workspaceNameInput = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     const subscription = liveQuery(loadLibrary).subscribe({
@@ -29,11 +29,11 @@ export default function Dashboard() {
   }, [])
 
   const index = useMemo(() => library && buildLibraryIndex(library), [library])
-  const indexSummary = index ? [
-    `${index.workspaces.length} ${index.workspaces.length === 1 ? 'workspace' : 'workspaces'}`,
-    `${index.totalCanvases} ${index.totalCanvases === 1 ? 'canvas' : 'canvases'}`,
-    `${index.totalItems} ${index.totalItems === 1 ? 'element' : 'elements'} indexed`,
-  ].join(' · ') : 'Reading your saved workspaces…'
+  const metrics = [
+    { label: 'Workspaces', value: index?.workspaces.length, icon: FolderOpen, tone: 'green' },
+    { label: 'Canvases', value: index?.totalCanvases, icon: Layers2, tone: 'purple' },
+    { label: 'Indexed elements', value: index?.totalItems, icon: StickyNote, tone: 'sand' },
+  ]
   const search = query.trim().toLowerCase()
   const results = index && search ? [...index.workspaceEntries, ...index.canvasEntries, ...index.elementEntries]
     .filter((entry) => `${entry.title} ${entry.path} ${entry.kind} ${entry.text ?? ''}`.toLowerCase().includes(search)) : []
@@ -60,89 +60,109 @@ export default function Dashboard() {
 
   return (
     <div className="library-shell">
-      <ProductHeader />
+      <aside className="library-sidebar">
+        <a className="site-brand" href="/" aria-label="Candor home"><span className="site-brand-mark" aria-hidden="true">c</span>Candor</a>
+        <nav className="library-nav" aria-label="Dashboard navigation">
+          <a href="/app" aria-current="page"><LayoutDashboard size={18} aria-hidden="true" />Overview</a>
+          <a href="#global-index"><Search size={18} aria-hidden="true" />Global index</a>
+          <a href="#activity"><Activity size={18} aria-hidden="true" />Activity</a>
+          <a href="#workspace-files"><Archive size={18} aria-hidden="true" />Workspace files</a>
+        </nav>
+        <div className="library-device"><LockKeyhole size={16} aria-hidden="true" />Saved on this device</div>
+      </aside>
       <main className="library-main">
         <section className="library-intro" aria-labelledby="library-title">
           <div>
             <h1 id="library-title">Your workspaces</h1>
-            <p>Open a workspace to pick up where you left off.</p>
+            <p>Pick up where you left off or make room for a new idea.</p>
           </div>
           <form className="library-create" onSubmit={addWorkspace}>
             <label className="library-sr-only" htmlFor="workspace-name">Workspace name</label>
-            <input id="workspace-name" value={name} onChange={(event) => setName(event.target.value)} placeholder="Workspace name" maxLength={workspaceNameMaxLength} required />
+            <input id="workspace-name" ref={workspaceNameInput} value={name} onChange={(event) => setName(event.target.value)} placeholder="Workspace name" maxLength={workspaceNameMaxLength} required />
             <button type="submit" disabled={!index || !name.trim() || creating}><Plus size={16} />{creating ? 'Creating…' : 'Create workspace'}</button>
             {createError && <p role="alert">{createError}</p>}
           </form>
         </section>
 
-        <section className="library-index" aria-labelledby="global-index-title">
-          <div className="library-index-info">
-            <div className="library-index-icon"><Search size={20} /></div>
-            <div>
-              <div className="library-index-heading">
-                <h2 id="global-index-title">Global index</h2>
-                <span className="library-status" role="status">{index && !indexFailed && <Check size={12} />}{indexFailed ? 'Unavailable' : index ? 'Up to date' : 'Loading index'}</span>
-              </div>
-              <p>{indexFailed ? 'Candor could not read local storage.' : indexSummary}</p>
-            </div>
-          </div>
-          <div className="library-search">
-            <label className="library-sr-only" htmlFor="library-search">Search all workspaces</label>
-            <Search size={17} />
-            <input id="library-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search all workspaces…" disabled={!index} />
-          </div>
-          {index && <CanvasTree
-            roots={index.workspaces.map(({ tree }) => tree)}
-            canvases={index.canvasEntries}
-            hidden={Boolean(search)}
-          />}
-          {search && index && <div className="library-results">
-            <p role="status">{results.length ? `${results.length} ${results.length === 1 ? 'result' : 'results'}` : 'No matches. Try a workspace, canvas, or note name.'}</p>
-            {results.length > 0 && <ul>{results.map((entry) => <li key={entry.id}>
-              <a href={entry.href}><span><strong title={entry.title}>{entry.title}</strong><small>{entry.path || entry.kind}</small></span><span className="library-result-kind">{entry.kind}<ArrowUpRight size={14} /></span></a>
-            </li>)}</ul>}
-          </div>}
-        </section>
+        <dl className="library-metrics" aria-label="Workspace totals">
+          {metrics.map(({ label, value, icon: Icon, tone }) => <div className="library-metric" key={label}>
+            <span className={`library-metric-icon library-metric-${tone}`} aria-hidden="true"><Icon size={21} /></span>
+            <div><dt>{label}</dt><dd>{value ?? '—'}</dd></div>
+          </div>)}
+        </dl>
 
         <div className="library-grid">
-          <section className="library-card" aria-labelledby="workspaces-title">
-            <div className="library-card-heading"><h2 id="workspaces-title">Workspaces</h2><span>{index?.workspaces.length ?? '—'}</span></div>
-            <div className="library-table-scroll">
-              <table className="library-table" aria-labelledby="workspaces-title">
-                <thead><tr><th scope="col">Name</th><th scope="col">Canvases</th><th scope="col">Elements</th><th scope="col">Visits</th><th scope="col">Last opened</th><th scope="col">Last edited</th></tr></thead>
-                <tbody>
-                  {index?.workspaces.map(({ root, canvasCount, itemCount, modifiedAt }) => (
-                    <tr key={root.id}>
-                      <th scope="row">
-                        <div className="library-workspace-name">
-                          <a href={workspaceUrl(root.id)}><Layers2 size={15} /><span>{root.title}</span><ArrowRight size={14} /></a>
-                          <button type="button" onClick={() => setEditingWorkspace(root)} aria-label={`Rename ${root.title}`} title="Rename workspace">
-                            <Pencil size={15} aria-hidden="true" />
-                          </button>
-                        </div>
-                      </th>
-                      <td>{canvasCount}</td><td>{itemCount}</td><td>{root.visitCount}</td>
-                      <td>{root.lastVisitedAt ? dateFormat.format(root.lastVisitedAt) : 'Never'}</td>
-                      <td>{dateFormat.format(modifiedAt)}</td>
-                    </tr>
-                  ))}
-                  {!index?.workspaces.length && <tr><td colSpan={6} className="library-empty-row">{indexFailed ? 'Workspaces unavailable.' : index ? 'No workspaces yet. Create one to start your first canvas.' : 'Loading workspaces…'}</td></tr>}
-                </tbody>
-              </table>
-            </div>
-          </section>
+          <div className="library-workspace-stack">
+            <section className="library-card library-workspaces" aria-labelledby="workspaces-title">
+              <div className="library-card-heading"><h2 id="workspaces-title">Workspaces</h2></div>
+              {index && !indexFailed && index.workspaces.length === 0 ? <div className="library-empty-workspaces">
+                <span className="library-metric-icon library-metric-green" aria-hidden="true"><FolderOpen size={24} /></span>
+                <h3>No workspaces yet</h3>
+                <p>Give your first canvas a place to live.</p>
+                <button type="button" onClick={() => workspaceNameInput.current?.focus()}><Plus size={16} aria-hidden="true" />Create your first workspace</button>
+              </div> : <div className="library-table-scroll" role="region" aria-label="Workspace table" tabIndex={0}>
+                <table className="library-table" aria-labelledby="workspaces-title">
+                  <thead><tr><th scope="col">Name</th><th scope="col">Canvases</th><th scope="col">Elements</th><th scope="col">Visits</th><th scope="col">Last opened</th><th scope="col">Last edited</th></tr></thead>
+                  <tbody>
+                    {index?.workspaces.map(({ root, canvasCount, itemCount, modifiedAt }) => (
+                      <tr key={root.id}>
+                        <th scope="row">
+                          <div className="library-workspace-name">
+                            <a href={workspaceUrl(root.id)}><Layers2 size={15} /><span>{root.title}</span><ArrowRight size={14} /></a>
+                            <button type="button" onClick={() => setEditingWorkspace(root)} aria-label={`Rename ${root.title}`} title="Rename workspace">
+                              <Pencil size={15} aria-hidden="true" />
+                            </button>
+                          </div>
+                        </th>
+                        <td>{canvasCount}</td><td>{itemCount}</td><td>{root.visitCount}</td>
+                        <td>{root.lastVisitedAt ? dateFormat.format(root.lastVisitedAt) : 'Never'}</td>
+                        <td>{dateFormat.format(modifiedAt)}</td>
+                      </tr>
+                    ))}
+                    {!index?.workspaces.length && <tr><td colSpan={6} className="library-empty-row">{indexFailed ? 'Workspaces unavailable.' : 'Loading workspaces…'}</td></tr>}
+                  </tbody>
+                </table>
+              </div>}
+            </section>
+            {index && !indexFailed && <WorkspaceFiles workspaces={index.workspaces.map(({ root }) => root)} />}
+          </div>
 
-          <aside className="library-card library-activity" aria-labelledby="activity-title">
-            <div className="library-card-heading"><h2 id="activity-title">Activity</h2></div>
-            <div className="library-toggle" role="group" aria-label="Activity type">
-              <button type="button" aria-pressed={activity === 'workspaces'} onClick={() => setActivity('workspaces')}>Workspaces</button>
-              <button type="button" aria-pressed={activity === 'canvases'} onClick={() => setActivity('canvases')}>Canvases</button>
-            </div>
-            <ActivityList title="Most visited" entries={mostVisited} empty={index ? 'No visits yet.' : 'Activity unavailable.'} />
-            <ActivityList title="Least viewed" entries={leastViewed} empty={index ? (activity === 'workspaces' ? 'No workspaces yet.' : 'No nested canvases yet.') : 'Activity unavailable.'} />
-          </aside>
+          <div className="library-side-stack">
+            <section className="library-card library-index" id="global-index" aria-labelledby="global-index-title">
+              <div className="library-index-heading">
+                <h2 id="global-index-title">Global index</h2>
+                <span className="library-status" role="status">{index && !indexFailed && <Check size={12} aria-hidden="true" />}{indexFailed ? 'Unavailable' : index ? 'Up to date' : 'Loading index'}</span>
+              </div>
+              <p>{indexFailed ? 'Candor could not read local storage.' : 'Find a canvas or note in any workspace.'}</p>
+              <div className="library-search">
+                <label className="library-sr-only" htmlFor="library-search">Search all workspaces</label>
+                <Search size={17} />
+                <input id="library-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search all workspaces…" disabled={!index} />
+              </div>
+              {index && <CanvasTree
+                roots={index.workspaces.map(({ tree }) => tree)}
+                canvases={index.canvasEntries}
+                hidden={Boolean(search)}
+              />}
+              {search && index && <div className="library-results">
+                <p role="status">{results.length ? `${results.length} ${results.length === 1 ? 'result' : 'results'}` : 'No matches. Try a workspace, canvas, or note name.'}</p>
+                {results.length > 0 && <ul>{results.map((entry) => <li key={entry.id}>
+                  <a href={entry.href}><span><strong title={entry.title}>{entry.title}</strong><small>{entry.path || entry.kind}</small></span><span className="library-result-kind">{entry.kind}<ArrowUpRight size={14} /></span></a>
+                </li>)}</ul>}
+              </div>}
+            </section>
+
+            <aside className="library-card library-activity" id="activity" aria-labelledby="activity-title">
+              <div className="library-card-heading"><h2 id="activity-title">Activity</h2></div>
+              <div className="library-toggle" role="group" aria-label="Activity type">
+                <button type="button" aria-pressed={activity === 'workspaces'} onClick={() => setActivity('workspaces')}>Workspaces</button>
+                <button type="button" aria-pressed={activity === 'canvases'} onClick={() => setActivity('canvases')}>Canvases</button>
+              </div>
+              <ActivityList title="Most visited" entries={mostVisited} empty={index ? 'No visits yet.' : 'Activity unavailable.'} />
+              <ActivityList title="Least viewed" entries={leastViewed} empty={index ? (activity === 'workspaces' ? 'No workspaces yet.' : 'No nested canvases yet.') : 'Activity unavailable.'} />
+            </aside>
+          </div>
         </div>
-        {index && !indexFailed && <WorkspaceFiles workspaces={index.workspaces.map(({ root }) => root)} />}
       </main>
       {editingWorkspace && <RenameWorkspaceDialog workspace={editingWorkspace} onDismiss={() => setEditingWorkspace(null)} />}
     </div>

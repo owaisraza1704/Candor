@@ -48,7 +48,7 @@ export default function WorkspaceFiles({ workspaces }: { workspaces: CanvasRecor
   }
 
   return (
-    <details className="library-files">
+    <details className="library-files" id="workspace-files">
       <summary>Workspace files</summary>
       <div className="library-files-actions">
         <button type="button" disabled={working !== null} onClick={() => fileInput.current?.click()}>

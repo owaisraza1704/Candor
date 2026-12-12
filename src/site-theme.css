@@ -1,0 +1,48 @@
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap');
+
+.landing-page, .library-shell {
+  --site-paper: #f7f8f2;
+  --site-surface: #fffefa;
+  --site-ink: #192d24;
+  --site-muted: #526359;
+  --site-line: #dce3d8;
+  --site-pine: #16392e;
+  --site-pine-dark: #102b23;
+  --site-lime: #dcf68c;
+  --site-lavender: #e7e1fa;
+  --site-sand: #f6eaca;
+  --site-display: 'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif;
+  min-height: 100dvh;
+  background: var(--site-paper);
+  color: var(--site-ink);
+}
+
+body:has(.landing-page, .library-shell) { min-width: 0; }
+
+.site-width { width: min(100% - clamp(36px, 8vw, 124px), 1320px); margin-inline: auto; }
+
+.site-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  color: inherit;
+  font-family: var(--site-display);
+  font-size: 23px;
+  font-weight: 750;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.site-brand-mark {
+  display: grid;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  border-radius: 12px 12px 12px 4px;
+  background: var(--site-pine);
+  color: var(--site-lime);
+  font-size: 25px;
+}
+
+.landing-page :focus-visible, .library-shell :focus-visible { outline: 2px solid #51827a; outline-offset: 4px; }
