@@ -319,6 +319,14 @@ Create one complete entry per meaningful task and cover all eight required stage
 - **Implementation** — Built a landing page with an original example canvas, a pine and lime palette, and a direct workspace link. Reorganized the dashboard around section navigation, live totals, the workspace table, and the global index.
 - **Verification** — The build, type-check, and whitespace check exited `0`. Playwright verified the redesigned pages, workspace workflows, global search, activity, mobile layout, and backup export and re-import.
 
+### CND-023 Build and Test — Match the canvas editor to the product design
+
+- **Date and timezone** — 2026-12-12, Asia/Kolkata
+- **Initial prompt** — “can our canvas follow the same design to match the design flow?”
+- **Model and effort** — `gpt-6.2-sol` / `high`. [Stage record](evidence/stages/23-canvas-editor-design.md)
+- **Implementation** — Applied the shared palette and wordmark to the editor header, toolbar, options, side drawers, zoom controls, and child canvas frames. Added visible labels to the drawer tabs.
+- **Verification** — The build and type-check exited `0`. Playwright checked desktop styling, 390 px and 320 px layouts, drawer interactions, zoom, child navigation, and custom child appearance.
+
 ## Audit pack
 
 The [audit evidence pack](EVIDENCE_PACK.md) maps these narrative entries to Git history and verified agent metadata. It also records independent review findings and the latest command output. Use the audit pack for submission and retain this file as the development narrative.

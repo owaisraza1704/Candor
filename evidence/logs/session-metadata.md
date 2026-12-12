@@ -18,3 +18,5 @@ S4 line 2533 contains the `turn_context` for [toolbar options and eraser feedbac
 S4 line 2655 contains the `turn_context` for [selected element deletion](../stages/21-delete-selected-element.md).
 
 S4 line 2714 contains the `turn_context` for the [landing page and dashboard redesign](../stages/22-landing-and-dashboard-redesign.md).
+
+S4 line 3036 contains the `turn_context` for the [canvas editor design](../stages/23-canvas-editor-design.md).

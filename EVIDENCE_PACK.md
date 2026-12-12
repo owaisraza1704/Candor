@@ -47,6 +47,7 @@ Rows are in milestone order. Full commit IDs and relevant turns are in the recor
 | Build / Test | Custom canvas background picker, collapsible tool options, and eraser cursor | `gpt-6.2-sol` | `high` | `danger-full-access` | `01a22892-f24f-7830-a5af-f2d3e25cda9a` | `43072d8` | [20 · Toolbar options and eraser](evidence/stages/20-toolbar-options-and-eraser.md) |
 | Build / Test | Labeled Delete button for selected elements with undo and persistence checks | `gpt-6.2-sol` | `high` | `danger-full-access` | `01a22892-f24f-7830-a5af-f2d3e25cda9a` | `7fa90d1` | [21 · Delete a selected element](evidence/stages/21-delete-selected-element.md) |
 | Understand / Build / Test | Landing page and dashboard redesign with responsive navigation and live metrics | `gpt-6.2-sol` | `high` | `danger-full-access` | `01a22892-f24f-7830-a5af-f2d3e25cda9a` | `6ff3a26` | [22 · Landing and dashboard redesign](evidence/stages/22-landing-and-dashboard-redesign.md) |
+| Build / Test | Apply the shared product design to the editor and label its side drawers | `gpt-6.2-sol` | `high` | `danger-full-access` | `01a22892-f24f-7830-a5af-f2d3e25cda9a` | `0fb5fe9` | [23 · Canvas editor design](evidence/stages/23-canvas-editor-design.md) |
 
 ## 3. Agent Capability Use & Real Review Impact
 
@@ -90,3 +91,5 @@ The [toolbar options stage](evidence/stages/20-toolbar-options-and-eraser.md) re
 The [selected element deletion stage](evidence/stages/21-delete-selected-element.md) records build, browser, and persistence checks for the Delete button.
 
 The [landing page and dashboard stage](evidence/stages/22-landing-and-dashboard-redesign.md) records the build and browser checks for the redesigned pages and the dashboard workflows exercised afterward.
+
+The [canvas editor design stage](evidence/stages/23-canvas-editor-design.md) records the build, bundle sizes, type-check, and browser checks for the shared editor design.
