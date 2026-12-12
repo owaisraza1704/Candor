@@ -63,7 +63,7 @@ export default function Minimap({ viewportRef, elements, camera, onNavigate }: M
   }
 
   return (
-    <CanvasDrawer id="canvas-minimap" title="Minimap" icon={<Map size={16} aria-hidden="true" />}>
+    <CanvasDrawer id="canvas-minimap" title="Minimap" tabLabel="Map" icon={<Map size={18} aria-hidden="true" />}>
       {viewport.width > 0 && viewport.height > 0 && (
         <svg
           className="minimap-surface"

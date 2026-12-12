@@ -5,11 +5,12 @@ import './canvas-drawers.css'
 type CanvasDrawerProps = {
   id: string
   title: string
+  tabLabel: string
   icon: ReactNode
   children: ReactNode
 }
 
-export default function CanvasDrawer({ id, title, icon, children }: CanvasDrawerProps) {
+export default function CanvasDrawer({ id, title, tabLabel, icon, children }: CanvasDrawerProps) {
   const [open, setOpen] = useState(false)
   const toggleLabel = `${open ? 'Hide' : 'Show'} ${title.toLowerCase()}`
 
@@ -24,8 +25,9 @@ export default function CanvasDrawer({ id, title, icon, children }: CanvasDrawer
         title={toggleLabel}
         onClick={() => setOpen((current) => !current)}
       >
-        {open ? <ChevronRight size={13} aria-hidden="true" /> : <ChevronLeft size={13} aria-hidden="true" />}
         {icon}
+        <span aria-hidden="true">{tabLabel}</span>
+        {open ? <ChevronRight size={13} aria-hidden="true" /> : <ChevronLeft size={13} aria-hidden="true" />}
       </button>
       <section id={id} className="canvas-drawer-panel" aria-labelledby={`${id}-title`} inert={!open}>
         <h2 id={`${id}-title`}>{title}</h2>

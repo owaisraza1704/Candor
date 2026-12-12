@@ -472,7 +472,7 @@ export default function App({ rootId }: { rootId: string }) {
           </svg>}
         </div>
         <div className="bottom-left"><button className="back-pill" disabled={!activeCanvas.parentId} onClick={exitCanvas}><ArrowLeft size={15} /> Parent</button><span className="canvas-meta">{elements.length} {elements.length === 1 ? 'item' : 'items'}</span></div>
-        <div className="zoom-controls"><button className="icon-button" onClick={() => setCamera((value) => ({ ...value, zoom: Math.max(0.2, value.zoom / 1.15) }))}><Minus size={15} /></button><span>{Math.round(zoom * 100)}%</span><button className="icon-button" onClick={() => setCamera((value) => ({ ...value, zoom: Math.min(4, value.zoom * 1.15) }))}><Plus size={15} /></button></div>
+        <div className="zoom-controls" role="group" aria-label="Zoom"><button className="icon-button" aria-label="Zoom out" onClick={() => setCamera((value) => ({ ...value, zoom: Math.max(0.2, value.zoom / 1.15) }))}><Minus size={15} /></button><span>{Math.round(zoom * 100)}%</span><button className="icon-button" aria-label="Zoom in" onClick={() => setCamera((value) => ({ ...value, zoom: Math.min(4, value.zoom * 1.15) }))}><Plus size={15} /></button></div>
       </div>
       <aside className="canvas-edge-drawers" aria-label="Canvas side panels">
         <Minimap viewportRef={viewportRef} elements={elements} camera={camera} onNavigate={setCamera} />
@@ -630,7 +630,7 @@ function ElementIndex({ elements, workspaceElements, onPick }: {
   }
 
   return (
-    <CanvasDrawer id="canvas-element-index" title="Element index" icon={<List size={16} aria-hidden="true" />}>
+    <CanvasDrawer id="canvas-element-index" title="Element index" tabLabel="Index" icon={<List size={18} aria-hidden="true" />}>
       {indexGroups.map(({ title, kinds }) => {
         const group = entries.filter(({ element }) => kinds.includes(element.type))
 

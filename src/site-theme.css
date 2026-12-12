@@ -1,6 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap');
 
-.landing-page, .library-shell {
+:root {
   --site-paper: #f7f8f2;
   --site-surface: #fffefa;
   --site-ink: #192d24;
@@ -12,12 +12,13 @@
   --site-lavender: #e7e1fa;
   --site-sand: #f6eaca;
   --site-display: 'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif;
+}
+
+.landing-page, .library-shell {
   min-height: 100dvh;
   background: var(--site-paper);
   color: var(--site-ink);
 }
-
-body:has(.landing-page, .library-shell) { min-width: 0; }
 
 .site-width { width: min(100% - clamp(36px, 8vw, 124px), 1320px); margin-inline: auto; }
 
@@ -45,4 +46,4 @@ body:has(.landing-page, .library-shell) { min-width: 0; }
   font-size: 25px;
 }
 
-.landing-page :focus-visible, .library-shell :focus-visible { outline: 2px solid #51827a; outline-offset: 4px; }
+:is(.landing-page, .library-shell, .app-shell) :focus-visible { outline: 2px solid #51827a; outline-offset: 4px; }

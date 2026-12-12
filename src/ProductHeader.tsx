@@ -30,8 +30,8 @@ export default function ProductHeader({ editor }: { editor?: EditorHeader }) {
   return (
     <header className={`product-header${editor ? ' product-header-editor' : ''}`}>
       <div className="product-header-row">
-        <a href="/" className="product-brand" aria-label="Candor home" onClick={editor?.onNavigate}>
-          <span className="product-brand-mark" aria-hidden="true">c</span>
+        <a href="/" className="site-brand" aria-label="Candor home" onClick={editor?.onNavigate}>
+          <span className="site-brand-mark" aria-hidden="true">c</span>
           Candor
         </a>
         <a

@@ -36,6 +36,8 @@ The global index also lists workspaces and their nested canvases as a tree. User
 
 The dashboard offers direct navigation to the overview, global index, activity, and workspace files. Its overview displays current totals for workspaces, canvases, and indexed elements. The empty state offers an action that focuses the workspace creation form.
 
+The landing page, dashboard, and canvas editor share the Candor wordmark, typography, and palette. The editor highlights the active tool and labels the Map and Index tabs. Canvas backgrounds and patterns continue to follow each canvas's own settings.
+
 # Saving and portability
 
 **FR-11 — Autosave and edit history.** Candor automatically saves content, positions, nesting, and appearance. Users can close and reopen the workspace and recover their saved work. Undo and redo apply to canvas edits.

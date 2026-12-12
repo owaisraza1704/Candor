@@ -17,14 +17,14 @@
   gap: 6px;
   width: auto;
   padding: 0 9px;
-  color: #4e5649;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 650;
   white-space: nowrap;
 }
 
-.tool-cluster .tool-labeled.active {
-  color: #385645;
+.toolbar .tool-button:focus-visible {
+  outline-color: var(--site-lime);
+  outline-offset: 1px;
 }
 
 .canvas-style-bar {
@@ -36,10 +36,10 @@
   gap: 9px 12px;
   max-width: 100%;
   padding: 7px 10px;
-  border: 1px solid #e5e3dc;
-  border-radius: 13px;
-  background: #fbfaf7;
-  box-shadow: 0 8px 26px #302c231a;
+  border: 1px solid var(--site-line);
+  border-radius: 14px;
+  background: var(--site-surface);
+  box-shadow: 0 8px 26px #102b231c;
 }
 
 .delete-selection {
@@ -67,7 +67,7 @@
 .style-segment {
   padding: 2px;
   border-radius: 8px;
-  background: #eeede6;
+  background: #eef2e9;
 }
 
 .style-segment button {
@@ -78,15 +78,15 @@
   border-radius: 6px;
   padding: 6px 8px;
   background: transparent;
-  color: #4e5649;
+  color: var(--site-muted);
   font-size: 12px;
   white-space: nowrap;
 }
 
 .style-segment button[aria-pressed='true'] {
-  background: #fffefa;
-  color: #304c3c;
-  box-shadow: 0 1px 3px #302c2324;
+  background: var(--site-surface);
+  color: var(--site-pine-dark);
+  box-shadow: 0 1px 3px #102b231c;
 }
 
 .brush-sample {
@@ -98,13 +98,13 @@
 
 .style-typography select, .canvas-name-input {
   min-height: 32px;
-  border: 1px solid #dedcd2;
+  border: 1px solid var(--site-line);
   border-radius: 7px;
-  background: #fffefa;
+  background: var(--site-surface);
   padding: 3px 6px;
   font: inherit;
   font-size: 12px;
-  color: #41483b;
+  color: var(--site-ink);
 }
 
 .canvas-name-input { width: 190px; }
@@ -128,13 +128,13 @@
 }
 
 .style-color-choices button:hover, .style-color-choices button[aria-pressed='true'], .style-color-picker:hover, .style-color-picker:focus-within {
-  border-color: #b6c5b7;
-  background: #e9eee8;
+  border-color: #aabfaf;
+  background: #e5efdf;
 }
 
 .style-color-picker {
   position: relative;
-  color: #4b5f4e;
+  color: var(--site-pine);
 }
 
 .style-color-picker input {
@@ -149,7 +149,7 @@
 
 .style-fill {
   gap: 6px;
-  color: #5f6659;
+  color: var(--site-muted);
   font-size: 12px;
 }
 
@@ -195,7 +195,7 @@
     grid-template-columns: 1fr 1fr 1.12fr 1fr 1fr 1fr 1.28fr;
     width: 100%;
     order: -1;
-    border-bottom: 1px solid #eeece4;
+    border-bottom: 1px solid #426457;
     padding-bottom: 3px;
   }
   .tool-creation .tool-labeled {

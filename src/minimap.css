@@ -2,33 +2,33 @@
   display: block;
   width: 100%;
   height: clamp(90px, 18vh, 150px);
-  border: 1px solid #e6e4dc;
-  border-radius: 6px;
-  background: #f3f2ed;
+  border: 1px solid var(--site-line);
+  border-radius: 10px;
+  background: var(--site-paper);
   cursor: crosshair;
   touch-action: none;
 }
 
 .minimap-surface:focus-visible {
-  outline: 2px solid #526b58;
+  outline: 2px solid #51827a;
   outline-offset: -3px;
 }
 
 .minimap-element {
-  fill: #c89982;
-  stroke: #a36e57;
+  fill: var(--site-lavender);
+  stroke: #79669f;
   stroke-width: 1.5px;
   pointer-events: none;
 }
 
 .minimap-canvas {
-  fill: #aebda8;
-  stroke: #71896c;
+  fill: var(--site-lime);
+  stroke: #5a7950;
 }
 
 .map-viewport {
-  fill: #678a7230;
-  stroke: #476b55;
+  fill: #5c8c6b26;
+  stroke: #32674d;
   stroke-width: 1.5px;
   pointer-events: none;
 }
@@ -38,7 +38,7 @@
   align-items: center;
   gap: 6px;
   margin-top: 8px;
-  color: #526359;
+  color: var(--site-muted);
   font-size: 10px;
 }
 
@@ -46,7 +46,7 @@
   content: '';
   width: 10px;
   height: 7px;
-  border: 1px solid #476b55;
+  border: 1px solid #32674d;
   border-radius: 1px;
-  background: #678a7230;
+  background: #5c8c6b26;
 }
