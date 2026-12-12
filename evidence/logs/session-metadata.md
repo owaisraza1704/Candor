@@ -10,3 +10,5 @@ This is a curated locator for the host-side JSONL records used in the pack. Raw 
 | S4 | `01a22892-f24f-7830-a5af-f2d3e25cda9a` | Codex Desktop / `0.171.0-alpha.13.2` | `rollout-2026-12-02T02-00-42-01a22892-f24f-7830-a5af-f2d3e25cda9a_01a2334d-6fac-7bd2-8208-28a2ba1c7833.jsonl`. Lines 13–506 cover the dashboard and activity correction, 507–718 typography and commits, 719–851 the browse tree, 852–1024 rename, and line 1025 the audit turn context. |
 
 The independent review uses separate [CLI event evidence](workspace-changes-review-report.md). The Git file lists and commit IDs were read from the repository, then matched to a logged commit or a feature turn only where the output supports the relationship.
+
+S4 line 2212 contains the `turn_context` for [canvas tools and appearance](../stages/19-canvas-tools-and-appearance.md).

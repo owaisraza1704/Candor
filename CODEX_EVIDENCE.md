@@ -287,6 +287,14 @@ Create one complete entry per meaningful task and cover all eight required stage
 - **Implementation** — Shared a product header across the dashboard and editor. Labeled the dashboard route Workspaces across the app, highlighted the current canvas in its breadcrumb path, and moved backup actions into Workspace files on the dashboard.
 - **Verification** — `npm run build && git diff --check` exited `0`. Playwright checked routes, ancestor jumps, saving on editor exit, header layout at 320 and 390 px, and a backup export and re-import.
 
+### CND-019 Understand, Build, and Test — Add canvas tools and appearance controls
+
+- **Date and timezone** — 2026-12-12, Asia/Kolkata
+- **Initial prompt** — Offer Draw with brush and color options, Text and Text Box with color, font and size controls, plus Line, Arrow, Canvas and background colors and patterns.
+- **Model and effort** — `gpt-6.2-sol` / `high`. [Stage record](evidence/stages/19-canvas-tools-and-appearance.md)
+- **Implementation** — Added toolbar options for brush, typography and note fill, made line and arrow placement a drag operation, and added separate canvas backdrops. Kept the existing text box storage format and made plain text searchable. Fixed a viewport shift reproduced when closing the Element index and protected canvas appearance from camera saves in an older editor tab.
+- **Verification** — The build, strict source type-check, and whitespace check exited `0`. Playwright checked desktop editing, the toolbar at 320 px, legacy imports, reloads, cross-tab backdrop persistence, and a JSON export and re-import.
+
 ## Audit pack
 
 The [audit evidence pack](EVIDENCE_PACK.md) maps these narrative entries to Git history and verified agent metadata. It also records independent review findings and the latest command output. Use the audit pack for submission and retain this file as the development narrative.
