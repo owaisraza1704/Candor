@@ -26,8 +26,8 @@ export const fontFamilies = {
 const fontSizes = [14, 18, 24, 32, 40]
 const patterns = [['dots', 'Dotted'], ['plain', 'Plain'], ['grid', 'Grid']] as const
 
-export function ColorChoices({ label, value, onChange, paper = false, custom = true }: {
-  label: string; value: string; onChange: (value: string) => void; paper?: boolean; custom?: boolean
+export function ColorChoices({ label, value, onChange, paper = false }: {
+  label: string; value: string; onChange: (value: string) => void; paper?: boolean
 }) {
   return <div className="style-color-choices" role="group" aria-label={label}>
     {(paper ? paperColors : inkColors).map(([name, hex]) => (
@@ -35,10 +35,10 @@ export function ColorChoices({ label, value, onChange, paper = false, custom = t
         <span style={{ backgroundColor: hex }} />
       </button>
     ))}
-    {custom && <label className="style-color-picker" title={`Custom ${label.toLowerCase()}`}>
+    <label className="style-color-picker" title={`Custom ${label.toLowerCase()}`}>
       <Pipette size={15} aria-hidden="true" />
       <input type="color" aria-label={`Custom ${label.toLowerCase()}`} value={/^#[\da-f]{6}$/i.test(value) ? value : '#34372e'} onChange={(event) => onChange(event.target.value)} />
-    </label>}
+    </label>
   </div>
 }
 
@@ -83,6 +83,6 @@ export function BackgroundControls({ background, pattern, onChange }: {
     <div className="style-segment" role="group" aria-label="Canvas pattern">
       {patterns.map(([key, label]) => <button key={key} type="button" aria-pressed={selectedPattern === key} onClick={() => onChange({ pattern: key })}>{label}</button>)}
     </div>
-    <ColorChoices label="Canvas background" value={background} paper custom={false} onChange={(value) => onChange({ background: value })} />
+    <ColorChoices label="Canvas background" value={background} paper onChange={(value) => onChange({ background: value })} />
   </>
 }

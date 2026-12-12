@@ -140,6 +140,7 @@
 .canvas-area:is([data-tool='draw'], [data-tool='line'], [data-tool='arrow'], [data-tool='canvas']) { cursor: crosshair; }
 .canvas-area:is([data-tool='pan'], [data-tool='background']) { cursor: grab; }
 .canvas-area:is([data-tool='text'], [data-tool='text-box']) { cursor: text; }
+.canvas-area[data-tool='eraser'] { cursor: url('./eraser-cursor.svg') 7 21, crosshair; }
 .canvas-area:not([data-tool='select']) .canvas-item :is(input, textarea) { pointer-events: none; }
 .canvas-area:not([data-tool='select']) .canvas-item { cursor: inherit; }
 

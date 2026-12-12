@@ -8,9 +8,11 @@ Candor is a personal knowledge app where users organize freeform canvases into m
 
 **FR-03 — Editing tools.** The toolbar offers Draw, Text, Text Box, Line, Arrow, and Canvas. Draw provides fine, pen, and marker widths, preset colors, and a color picker. Text places a plain label. Text Box places a note with a separate title, scrollable multiline body, and configurable fill. Both text tools offer color, size, and font presets before placement and when selected. Line and Arrow connect two points by dragging. Canvas creates a sub-canvas. Select, Pan, Image, Erase, Undo, and Redo remain available for editing and navigation.
 
+Clicking an active tool with options hides its options. Clicking it again reopens them. Erase displays an eraser cursor over the canvas.
+
 Existing text boxes retain their titles and body text. A box without a title is labeled Untitled text box in the index. Plain text uses its content as the index label and can be found through global search.
 
-**FR-04 — Canvas appearance.** The Background tool sets a canvas's color from standard light presets and switches between dotted, plain, and grid patterns. Background settings are saved independently for each canvas. A new child starts with its parent's backdrop and can be styled separately. Ruled backgrounds and wallpapers remain possible later additions.
+**FR-04 — Canvas appearance.** The Background tool sets a canvas's color from standard light presets or a custom color picker and switches between dotted, plain, and grid patterns. Background settings are saved independently for each canvas. A new child starts with its parent's backdrop and can be styled separately. Ruled backgrounds and wallpapers remain possible later additions.
 
 # Navigation
 

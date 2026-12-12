@@ -22,10 +22,15 @@ const defaultTextStyle: TextStyle = { color: '#34372e', fontSize: 18, fontFamily
 const defaultDrawColor = '#547768'
 const connectorColor = '#a35e45'
 
+function hasToolOptions(tool: Tool) {
+  return tool === 'draw' || tool === 'text' || tool === 'text-box' || tool === 'background'
+}
+
 export default function App({ rootId }: { rootId: string }) {
   const [workspace, setWorkspace] = useState<Workspace>({ canvases: [], elements: [] })
   const [activeId, setActiveId] = useState('')
   const [tool, setTool] = useState<Tool>('select')
+  const [toolOptionsOpen, setToolOptionsOpen] = useState(true)
   const [drawStyle, setDrawStyle] = useState<{ brush: Brush; color: string }>({ brush: 'pen', color: defaultDrawColor })
   const [textStyle, setTextStyle] = useState({ ...defaultTextStyle, fontSize: 24 })
   const [boxStyle, setBoxStyle] = useState({ ...defaultTextStyle, background: '#ffffff' })
@@ -416,16 +421,21 @@ export default function App({ rootId }: { rootId: string }) {
     }} />
   }
 
-  const renderTools = (tools: readonly (typeof utilityTools[number] | typeof creationTools[number])[], showLabels: boolean) => tools.map(([key, Icon, label]) => (
-    <button type="button" className={`tool-button${showLabels ? ' tool-labeled' : ''}${tool === key ? ' active' : ''}`} key={key}
-      title={label} aria-label={label} aria-pressed={tool === key} onClick={() => {
+  const showStyleBar = (controls || selected) && (!hasToolOptions(tool) || toolOptionsOpen)
+  const renderTools = (tools: readonly (typeof utilityTools[number] | typeof creationTools[number])[], showLabels: boolean) => tools.map(([key, Icon, label]) => {
+    const active = tool === key
+    const expanded = hasToolOptions(key) ? active && toolOptionsOpen : undefined
+    return <button type="button" className={`tool-button${showLabels ? ' tool-labeled' : ''}${active ? ' active' : ''}`} key={key}
+      title={label} aria-label={label} aria-pressed={active} aria-expanded={expanded} aria-controls={expanded ? 'canvas-tool-options' : undefined}
+      onClick={() => {
         setSelectedId(null)
+        setToolOptionsOpen(!active || !toolOptionsOpen)
         setTool(key)
         if (key === 'image') document.getElementById('image-picker')?.click()
       }}>
       <Icon size={17} aria-hidden="true" />{showLabels && <span>{label}</span>}
     </button>
-  ))
+  })
 
   return <main className="app-shell">
     <ProductHeader editor={{
@@ -465,7 +475,7 @@ export default function App({ rootId }: { rootId: string }) {
       </aside>
     </section>
     <div className="toolbar-wrap">
-      {(controls || selected) && <div className="canvas-style-bar" role="group" aria-label="Canvas tool options">
+      {showStyleBar && <div id="canvas-tool-options" className="canvas-style-bar" role="group" aria-label="Canvas tool options">
         {controls}
         {selected && <button type="button" className="tool-button" title="Delete selection" aria-label="Delete selection" onClick={() => {
           changeElements((all) => all.filter((element) => element.id !== selected.id))
