@@ -39,6 +39,13 @@ export async function createWorkspace(title: string) {
   await database.canvases.add(root)
 }
 
+export async function renameWorkspace(id: string, title: string) {
+  const updated = await database.canvases.where('id').equals(id)
+    .and((canvas) => canvas.parentId === null)
+    .modify({ title, modifiedAt: Date.now() })
+  if (!updated) throw new Error('Workspace not found')
+}
+
 export async function importWorkspaceCopy(workspace: Workspace) {
   const roots = workspace.canvases.filter((canvas) => canvas.parentId === null)
   const [root] = roots
@@ -87,7 +94,20 @@ export async function saveWorkspace(workspace: Workspace, previous?: Workspace) 
   for (const canvas of workspace.canvases) oldCanvases.delete(canvas.id)
   for (const element of workspace.elements) oldElements.delete(element.id)
 
+  const rootIndex = previous ? changedCanvases.findIndex((canvas) => canvas.parentId === null) : -1
   await database.transaction('rw', database.canvases, database.elements, async () => {
+    // An editor left open in another tab may still have the workspace's former title.
+    if (rootIndex >= 0) {
+      const root = changedCanvases[rootIndex]
+      const storedRoot = await database.canvases.get(root.id)
+      if (storedRoot) {
+        changedCanvases[rootIndex] = {
+          ...root,
+          title: storedRoot.title,
+          modifiedAt: Math.max(root.modifiedAt, storedRoot.modifiedAt),
+        }
+      }
+    }
     if (changedCanvases.length) await database.canvases.bulkPut(changedCanvases)
     if (changedElements.length) await database.elements.bulkPut(changedElements)
     if (oldCanvases.size) await database.canvases.bulkDelete([...oldCanvases.keys()])

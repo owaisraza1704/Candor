@@ -174,6 +174,29 @@ body:has(.library-shell) { min-width: 0; }
 .library-table a:hover, .library-ranking a:hover, .library-results a:hover { color: #88452f; }
 .library-table .library-empty-row { color: #665744; padding-top: 20px; padding-bottom: 20px; white-space: normal; }
 
+.library-workspace-name { display: flex; align-items: center; gap: 8px; }
+.library-workspace-name a { flex: 1; min-width: 0; }
+.library-workspace-name button { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border: 0; border-radius: 6px; background: transparent; color: #665744; }
+.library-workspace-name button:hover { background: #f1e5d0; color: #88452f; }
+
+.library-rename-dialog {
+  width: min(420px, calc(100% - 32px));
+  padding: 24px;
+  border: 1px solid #e7d9c4;
+  border-radius: 13px;
+  background: #fffaf2;
+  color: inherit;
+  box-shadow: 0 15px 48px #322a2233;
+}
+.library-rename-dialog::backdrop { background: #322a2255; }
+.library-rename-dialog h2 { margin: 0 0 18px; font-size: 22px; font-weight: 600; }
+.library-rename-dialog label { display: block; margin-bottom: 7px; font-size: 13px; font-weight: 600; }
+.library-rename-dialog input { width: 100%; padding: 10px 12px; border: 1px solid #d6c5aa; border-radius: 8px; background: #fffaf1; color: inherit; }
+.library-rename-dialog p { margin: 12px 0 0; color: #88452f; font-size: 13px; }
+.library-rename-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.library-rename-actions button { min-height: 40px; padding: 0 14px; border: 1px solid #d6c5aa; border-radius: 8px; background: transparent; font-weight: 600; font-size: 13px; }
+.library-rename-actions button[type='submit'] { border-color: #88452f; background: #88452f; color: #fff9ee; }
+
 .library-activity { padding: 0 22px 20px; }
 .library-activity .library-card-heading { padding-inline: 0; }
 .library-toggle { display: flex; gap: 3px; padding: 3px; border-radius: 8px; background: #f1e5d0; }
@@ -190,6 +213,34 @@ body:has(.library-shell) { min-width: 0; }
 .library-results { width: 100%; border-top: 1px solid #dcccaf; padding-top: 12px; }
 .library-results ul { max-height: 320px; overflow: auto; padding: 0 4px; }
 .library-result-kind { display: flex; align-items: center; gap: 6px; color: #665744; }
+
+.library-browse {
+  flex: 0 0 100%;
+  min-width: 0;
+  border-top: 1px solid #dcccaf;
+  padding-top: 12px;
+}
+
+.library-browse-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.library-browse-heading h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.library-browse-heading button { border: 0; background: transparent; color: #88452f; font-size: 13px; font-weight: 600; padding: 6px 0; }
+.library-browse-heading button:hover { text-decoration: underline; }
+.library-tree-scroll { max-height: 320px; overflow: auto; padding: 4px; border: 1px solid #e4d2b5; border-radius: 8px; background: #fffaf1; }
+.library-tree { margin: 0; padding: 0; list-style: none; }
+.library-tree .library-tree { margin-left: 13px; padding-left: 10px; border-left: 1px solid #ddceb7; }
+.library-tree-row { display: flex; align-items: center; min-height: 34px; gap: 4px; border-radius: 5px; }
+.library-tree-row:hover { background: #f4e9d7; }
+.library-tree-row button, .library-tree-spacer { width: 28px; min-height: 28px; flex: none; }
+.library-tree-row button { display: grid; place-items: center; border: 0; border-radius: 5px; background: transparent; color: #665744; }
+.library-tree-row button:hover { background: #e9d7bc; }
+.library-tree-row button[aria-expanded='true'] svg { transform: rotate(90deg); }
+.library-tree-row a { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 8rem; padding: 7px 8px 7px 2px; color: inherit; text-decoration: none; font-size: 13px; }
+.library-tree-row a:hover { color: #88452f; }
+.library-tree-row a span { overflow-wrap: anywhere; }
+.library-tree-row a svg { flex: none; color: #665744; }
+.library-tree-row .library-tree-open { margin-left: auto; }
+.library-tree-workspace { font-weight: 600; }
+
 .library-sr-only { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
 .editor-dashboard-link { text-decoration: none; }
 

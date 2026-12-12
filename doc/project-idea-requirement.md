@@ -89,7 +89,7 @@ Distinguish low frequency from low value: activity metrics are discovery signals
 The landing page opens the dashboard. Each workspace has its own canvas tree. The dashboard provides:
 
 - Creation of named workspaces and a table for tracking and opening them.
-- Global index status, content counts, and search across workspaces.
+- Global index status, content counts, an expandable canvas tree, and search across workspaces.
 - Most visited and least viewed rankings for workspaces and nested canvases.
 
 ### 3.2 Canvas page

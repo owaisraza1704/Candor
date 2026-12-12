@@ -343,7 +343,7 @@ Use meaningful labels derived from headings, text excerpts or image filenames/ca
 
 ### 10.3 Global index
 
-The dashboard index covers every saved workspace, canvas, and nested item. The index is derived from a live IndexedDB query. Results give the owning workspace and canvas path. Selecting an item opens the correct canvas and focuses the target.
+The dashboard index covers every saved workspace, canvas, and nested item. The index is derived from a live IndexedDB query. A browse tree follows the saved parent canvas relationships, with a direct link for each workspace and canvas. Search results give the owning workspace and canvas path. Selecting an item opens the correct canvas and focuses the target.
 
 The proposed index should update after creation, content edits, movement, renaming and deletion. Indexing must not depend on whether a canvas is mounted or has ever been visited. Select a browser-compatible search strategy during implementation; SQLite FTS5 is not assumed for the web MVP.
 

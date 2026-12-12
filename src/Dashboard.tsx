@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { liveQuery } from 'dexie'
-import { ArrowRight, ArrowUpRight, Check, Layers2, Plus, Search } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, ChevronRight, Layers2, Pencil, Plus, Search, Square } from 'lucide-react'
 import { buildLibraryIndex, type CanvasIndexEntry } from './library'
-import { workspaceUrl, type Workspace } from './model'
-import { createWorkspace, loadLibrary } from './storage'
+import { workspaceUrl, type CanvasRecord, type Workspace } from './model'
+import { createWorkspace, loadLibrary, renameWorkspace } from './storage'
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
+const workspaceNameMaxLength = 80
 
 export default function Dashboard() {
   const [library, setLibrary] = useState<Workspace | null>(null)
@@ -13,6 +14,7 @@ export default function Dashboard() {
   const [name, setName] = useState('')
   const [creating, setCreating] = useState(false)
   const [createError, setCreateError] = useState('')
+  const [editingWorkspace, setEditingWorkspace] = useState<CanvasRecord | null>(null)
   const [query, setQuery] = useState('')
   const [activity, setActivity] = useState<'workspaces' | 'canvases'>('workspaces')
 
@@ -68,7 +70,7 @@ export default function Dashboard() {
           </div>
           <form className="library-create" onSubmit={addWorkspace}>
             <label className="library-sr-only" htmlFor="workspace-name">Workspace name</label>
-            <input id="workspace-name" value={name} onChange={(event) => setName(event.target.value)} placeholder="Workspace name" maxLength={80} required />
+            <input id="workspace-name" value={name} onChange={(event) => setName(event.target.value)} placeholder="Workspace name" maxLength={workspaceNameMaxLength} required />
             <button type="submit" disabled={!index || !name.trim() || creating}><Plus size={16} />{creating ? 'Creating…' : 'Create workspace'}</button>
             {createError && <p role="alert">{createError}</p>}
           </form>
@@ -90,6 +92,11 @@ export default function Dashboard() {
             <Search size={17} />
             <input id="library-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search all workspaces…" disabled={!index} />
           </div>
+          {index && <CanvasTree
+            roots={index.workspaces.map(({ tree }) => tree)}
+            canvases={index.canvasEntries}
+            hidden={Boolean(search)}
+          />}
           {search && index && <div className="library-results">
             <p role="status">{results.length ? `${results.length} ${results.length === 1 ? 'result' : 'results'}` : 'No matches. Try a workspace, canvas, or note name.'}</p>
             {results.length > 0 && <ul>{results.map((entry) => <li key={entry.id}>
@@ -107,7 +114,14 @@ export default function Dashboard() {
                 <tbody>
                   {index?.workspaces.map(({ root, canvasCount, itemCount, modifiedAt }) => (
                     <tr key={root.id}>
-                      <th scope="row"><a href={workspaceUrl(root.id)}><Layers2 size={15} /><span>{root.title}</span><ArrowRight size={14} /></a></th>
+                      <th scope="row">
+                        <div className="library-workspace-name">
+                          <a href={workspaceUrl(root.id)}><Layers2 size={15} /><span>{root.title}</span><ArrowRight size={14} /></a>
+                          <button type="button" onClick={() => setEditingWorkspace(root)} aria-label={`Rename ${root.title}`} title="Rename workspace">
+                            <Pencil size={15} aria-hidden="true" />
+                          </button>
+                        </div>
+                      </th>
                       <td>{canvasCount}</td><td>{itemCount}</td><td>{root.visitCount}</td>
                       <td>{root.lastVisitedAt ? dateFormat.format(root.lastVisitedAt) : 'Never'}</td>
                       <td>{dateFormat.format(modifiedAt)}</td>
@@ -130,8 +144,110 @@ export default function Dashboard() {
           </aside>
         </div>
       </main>
+      {editingWorkspace && <RenameWorkspaceDialog workspace={editingWorkspace} onDismiss={() => setEditingWorkspace(null)} />}
     </div>
   )
+}
+
+function RenameWorkspaceDialog({ workspace, onDismiss }: { workspace: CanvasRecord; onDismiss: () => void }) {
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const [name, setName] = useState(workspace.title)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  const title = name.trim()
+  const canSave = Boolean(title) && title !== workspace.title && !saving
+
+  useEffect(() => {
+    const dialog = dialogRef.current
+    if (dialog && !dialog.open) dialog.showModal()
+  }, [])
+
+  async function saveName(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!canSave) return
+    setSaving(true)
+    setError('')
+    try {
+      await renameWorkspace(workspace.id, title)
+      dialogRef.current?.close()
+    } catch {
+      setError('Candor could not rename this workspace. Try again.')
+      setSaving(false)
+    }
+  }
+
+  return (
+    <dialog className="library-rename-dialog" ref={dialogRef} aria-labelledby="rename-workspace-title" onClose={onDismiss} onCancel={(event) => {
+      if (saving) event.preventDefault()
+    }}>
+      <form onSubmit={saveName}>
+        <h2 id="rename-workspace-title">Rename workspace</h2>
+        <label htmlFor="rename-workspace-name">Workspace name</label>
+        <input id="rename-workspace-name" value={name} onChange={(event) => setName(event.target.value)} maxLength={workspaceNameMaxLength} required readOnly={saving} />
+        {error && <p role="alert">{error}</p>}
+        <div className="library-rename-actions">
+          <button type="button" onClick={() => dialogRef.current?.close()} disabled={saving}>Cancel</button>
+          <button type="submit" disabled={!canSave}>{saving ? 'Saving…' : 'Save name'}</button>
+        </div>
+      </form>
+    </dialog>
+  )
+}
+
+function CanvasTree({ roots, canvases, hidden }: { roots: CanvasIndexEntry[]; canvases: CanvasIndexEntry[]; hidden: boolean }) {
+  const [expanded, setExpanded] = useState<Set<string>>(() => new Set())
+  const branches = [...roots, ...canvases].filter((entry) => entry.children.length > 0)
+  const allExpanded = branches.every((entry) => expanded.has(entry.id))
+
+  function toggleBranch(id: string) {
+    setExpanded((current) => {
+      const next = new Set(current)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
+  return (
+    <nav className="library-browse" aria-labelledby="library-browse-title" hidden={hidden}>
+      <div className="library-browse-heading">
+        <h3 id="library-browse-title">Browse canvases</h3>
+        {branches.length > 0 && <button type="button" onClick={() => setExpanded(new Set(allExpanded ? [] : branches.map((entry) => entry.id)))}>
+          {allExpanded ? 'Collapse all' : 'Expand all'}
+        </button>}
+      </div>
+      {roots.length ? <div className="library-tree-scroll">
+        <CanvasBranches entries={roots} expanded={expanded} onToggle={toggleBranch} />
+      </div> : <p>Create a workspace to start browsing canvases.</p>}
+    </nav>
+  )
+}
+
+function CanvasBranches({ entries, expanded, onToggle }: {
+  entries: CanvasIndexEntry[], expanded: ReadonlySet<string>, onToggle: (id: string) => void
+}) {
+  return <ul className="library-tree">
+    {entries.map((entry) => {
+      const isWorkspace = entry.kind === 'Workspace'
+      const isExpanded = expanded.has(entry.id)
+      const Icon = isWorkspace ? Layers2 : Square
+      return <li key={entry.id}>
+        <div className="library-tree-row">
+          {entry.children.length > 0 ? (
+            <button type="button" aria-expanded={isExpanded} aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${entry.title}`} onClick={() => onToggle(entry.id)}>
+              <ChevronRight size={15} aria-hidden="true" />
+            </button>
+          ) : <span className="library-tree-spacer" />}
+          <a href={entry.href}>
+            <Icon size={15} aria-hidden="true" />
+            <span className={isWorkspace ? 'library-tree-workspace' : undefined}>{entry.title}</span>
+            <ArrowUpRight size={14} className="library-tree-open" aria-hidden="true" />
+          </a>
+        </div>
+        {isExpanded && entry.children.length > 0 && <CanvasBranches entries={entry.children} expanded={expanded} onToggle={onToggle} />}
+      </li>
+    })}
+  </ul>
 }
 
 function ActivityList({ title, entries, empty }: { title: string; entries: CanvasIndexEntry[]; empty: string }) {

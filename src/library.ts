@@ -8,9 +8,21 @@ type IndexEntry = {
   href: string
 }
 
-export type CanvasIndexEntry = IndexEntry & { visits: number }
+export type CanvasIndexEntry = IndexEntry & { visits: number; children: CanvasIndexEntry[] }
 
 const itemLabels = { text: 'Note', image: 'Image', stroke: 'Drawing', line: 'Line', arrow: 'Arrow' }
+
+function indexCanvas(canvas: CanvasRecord, rootId: string, path: string): CanvasIndexEntry {
+  return {
+    id: canvas.id,
+    title: canvas.title.trim() || 'Untitled canvas',
+    path,
+    kind: canvas.id === rootId ? 'Workspace' : 'Canvas',
+    href: workspaceUrl(rootId, canvas.id),
+    visits: canvas.visitCount,
+    children: [],
+  }
+}
 
 export function buildLibraryIndex(library: Workspace) {
   const childrenByParent = new Map<string, CanvasRecord[]>()
@@ -39,14 +51,13 @@ export function buildLibraryIndex(library: Workspace) {
     let canvasCount = 0
     let itemCount = 0
     let modifiedAt = root.modifiedAt
-    const pending = [{ canvas: root, path: '' }]
+    const tree = indexCanvas(root, root.id, '')
+    const pending = [{ canvas: root, entry: tree }]
     while (pending.length) {
-      const { canvas, path } = pending.pop()!
-      const title = canvas.title.trim() || 'Untitled canvas'
-      const canvasPath = path ? `${path} / ${title}` : title
-      const isRoot = canvas.id === root.id
-      const entries = isRoot ? workspaceEntries : canvasEntries
-      entries.push({ id: canvas.id, title, path, kind: isRoot ? 'Workspace' : 'Canvas', href: workspaceUrl(root.id, canvas.id), visits: canvas.visitCount })
+      const { canvas, entry } = pending.pop()!
+      const canvasPath = entry.path ? `${entry.path} / ${entry.title}` : entry.title
+      const entries = canvas.id === root.id ? workspaceEntries : canvasEntries
+      entries.push(entry)
       canvasCount += 1
       modifiedAt = Math.max(modifiedAt, canvas.modifiedAt)
 
@@ -56,11 +67,16 @@ export function buildLibraryIndex(library: Workspace) {
         elementEntries.push({ id: item.id, title: item.text?.trim() || item.title?.trim() || kind, path: canvasPath, kind, href: workspaceUrl(root.id, canvas.id, item.id) })
         itemCount += 1
       }
-      for (const child of childrenByParent.get(canvas.id) ?? []) pending.push({ canvas: child, path: canvasPath })
+      for (const child of childrenByParent.get(canvas.id) ?? []) {
+        const childEntry = indexCanvas(child, root.id, canvasPath)
+        entry.children.push(childEntry)
+        pending.push({ canvas: child, entry: childEntry })
+      }
+      entry.children.sort((a, b) => a.title.localeCompare(b.title))
     }
     totalCanvases += canvasCount
     totalItems += itemCount
-    return { root, canvasCount, itemCount, modifiedAt }
+    return { root, tree, canvasCount, itemCount, modifiedAt }
   }).sort((a, b) => b.modifiedAt - a.modifiedAt)
 
   return { workspaces, workspaceEntries, canvasEntries, elementEntries, totalCanvases, totalItems }

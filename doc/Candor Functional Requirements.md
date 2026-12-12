@@ -22,11 +22,13 @@ Candor is a personal knowledge app where users organize freeform canvases into m
 
 **FR-08 — Global index and search.** The dashboard shows the index status and counts of indexed canvases and items across all local workspaces. Users can find workspaces and nested canvases by name, text by its content, and images by their available labels. Results show the item type and workspace path. Selecting a canvas result opens it directly. Selecting an element result opens its containing canvas, brings the element into view, and temporarily highlights it. Indexing requires no manual tags or categories.
 
+The global index also lists workspaces and their nested canvases as a tree. Users can expand a branch or expand all branches from the dashboard, then open any workspace or canvas directly. Notes, drawings, and other canvas elements appear in search results.
+
 # Canvas activity and dashboard
 
 **FR-09 — Activity.** Each entry into a workspace from outside its editor counts as one workspace visit, including entry through a global result. Opening a nested canvas counts as a canvas visit. An element result can open its containing canvas. Previews, dashboard views, and minimap navigation do not count. Rankings use saved lifetime visits, include zero visits in the least viewed list, and omit zero visits from the most visited list.
 
-**FR-10 — Dashboard.** `/app` opens the dashboard. Users can create a named workspace and track all workspaces in a table showing their canvas and element counts, visits, last opened time, and last edited time. Each row opens the workspace's root canvas. The dashboard shows separate most visited and least viewed rankings for workspaces and nested canvases. Root canvas activity appears under Workspaces. The editor offers a way back to the dashboard. An existing canvas tree appears as a workspace with its content and layout intact.
+**FR-10 — Dashboard.** `/app` opens the dashboard. Users can create a named workspace and track all workspaces in a table showing their canvas and element counts, visits, last opened time, and last edited time. Each row opens the workspace's root canvas and offers a rename action. Renaming updates the workspace name in the dashboard, index, and editor, while preserving its link and canvas tree. The dashboard shows separate most visited and least viewed rankings for workspaces and nested canvases. Root canvas activity appears under Workspaces. The editor offers a way back to the dashboard. An existing canvas tree appears as a workspace with its content and layout intact.
 
 # Saving and portability
 
@@ -57,3 +59,7 @@ Cloud sync and collaboration are future features. Semantic zoom and alternate vi
 4. Create two named workspaces and add a note to a nested canvas. Return to the dashboard and open the note through global search. Verify that the workspace and nested canvas appear in their respective rankings and that the note appears in search results.
 
 5. Edit and move an element, undo and redo the edit, and reopen after autosave. Export and import the workspace and verify the hierarchy, content, positions, and appearance.
+
+6. Expand a workspace in the global index, expand all branches, and open a canvas three levels deep from the tree. Verify that its breadcrumbs show the correct path and that browsing the tree stays on the dashboard until a canvas link is selected.
+
+7. Rename a workspace with a nested canvas, reload the dashboard, and open the original workspace link. Verify that the table, global index, and editor show the new name and the nested canvas is still present.
